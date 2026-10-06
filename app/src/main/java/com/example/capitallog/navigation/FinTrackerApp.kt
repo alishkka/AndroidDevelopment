@@ -29,12 +29,14 @@ private object Routes {
 @Composable
 fun FinTrackerApp() {
     val navController = rememberNavController()
+    // This observable list is the single source of truth for the current session.
     var transactions by remember { mutableStateOf(sampleTransactions) }
 
     NavHost(navController = navController, startDestination = Routes.Transactions) {
         composable(Routes.Transactions) {
             TransactionsScreen(
                 transactions = transactions,
+                // The selected transaction ID becomes part of the detail route.
                 onTransactionClick = { id -> navController.navigate(Routes.detail(id)) },
                 onAddClick = { navController.navigate(Routes.Add) },
                 onInvestmentClick = { navController.navigate(Routes.Investment) },
@@ -44,6 +46,7 @@ fun FinTrackerApp() {
             route = Routes.Detail,
             arguments = listOf(navArgument(Routes.DetailArgument) { type = NavType.StringType }),
         ) { backStackEntry ->
+            // Read the ID from navigation and find the matching transaction.
             val id = backStackEntry.arguments?.getString(Routes.DetailArgument)
             TransactionDetailScreen(
                 transaction = transactions.find { it.id == id },
@@ -55,6 +58,7 @@ fun FinTrackerApp() {
             AddTransactionScreen(
                 onBack = { navController.popBackStack() },
                 onSave = { transaction ->
+                    // Replacing the list value triggers Compose recomposition.
                     transactions = listOf(transaction) + transactions
                     navController.popBackStack(Routes.Transactions, inclusive = false)
                 },

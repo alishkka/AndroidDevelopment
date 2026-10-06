@@ -2,6 +2,7 @@ package com.example.capitallog.model
 
 enum class TransactionType { Income, Expense }
 
+// One immutable model describes every item shown in the transaction list.
 data class Transaction(
     val id: String,
     val title: String,

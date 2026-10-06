@@ -49,6 +49,7 @@ fun FinTopBar(
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
 ) {
+    // Shared top bar keeps titles, back navigation, and actions consistent.
     TopAppBar(
         title = {
             Text(
@@ -127,6 +128,7 @@ fun TransactionCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    // The card is reusable because its content and click action arrive as parameters.
     Card(
         modifier = modifier
             .fillMaxWidth()

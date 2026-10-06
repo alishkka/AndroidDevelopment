@@ -37,6 +37,7 @@ import kotlin.math.pow
 
 @Composable
 fun InvestmentCalculatorScreen(onBack: () -> Unit) {
+    // Inputs and the calculated result survive normal recompositions.
     var monthlyDeposit by remember { mutableStateOf("150") }
     var annualInterest by remember { mutableStateOf("6") }
     var years by remember { mutableStateOf("10") }
@@ -140,6 +141,7 @@ fun InvestmentCalculatorScreen(onBack: () -> Unit) {
 private fun GrowthChart() {
     val lineColor = MaterialTheme.colorScheme.primary
     val gridColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)
+    // Canvas uses the available width, so the chart adapts to different screens.
     Canvas(modifier = Modifier.fillMaxWidth().height(Spacing.chartHeight)) {
         repeat(4) { index ->
             val y = size.height * index / 3f
@@ -164,6 +166,7 @@ private fun calculateInvestment(monthly: Double, annualPercent: Double, years: I
     val months = years.coerceAtLeast(0) * 12
     if (months == 0) return 0.0
     val monthlyRate = annualPercent.coerceAtLeast(0.0) / 100.0 / 12.0
+    // Future value of equal monthly deposits; zero interest is handled separately.
     return if (monthlyRate == 0.0) {
         monthly * months
     } else {

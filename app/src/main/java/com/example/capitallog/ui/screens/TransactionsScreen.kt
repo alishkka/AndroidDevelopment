@@ -46,7 +46,9 @@ fun TransactionsScreen(
     onAddClick: () -> Unit,
     onInvestmentClick: () -> Unit,
 ) {
+    // remember keeps the selected filter during recomposition.
     var selectedCategory by remember { mutableStateOf("All") }
+    // The UI always receives either the complete list or the selected category.
     val filteredTransactions = if (selectedCategory == "All") {
         transactions
     } else {
@@ -69,6 +71,7 @@ fun TransactionsScreen(
             }
         },
     ) { innerPadding ->
+        // LazyColumn composes only visible list items, which is efficient for long lists.
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(innerPadding),
             contentPadding = PaddingValues(
@@ -97,6 +100,7 @@ fun TransactionsScreen(
                 }
             }
             item {
+                // Categories scroll horizontally without taking extra vertical space.
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(Spacing.small)) {
                     items(transactionCategories) { category ->
                         CategoryChip(
@@ -111,8 +115,10 @@ fun TransactionsScreen(
                 SectionHeader("Recent activity", "${filteredTransactions.size} items")
             }
             if (filteredTransactions.isEmpty()) {
+                // A friendly empty state is shown instead of a blank screen.
                 item { EmptyTransactions() }
             } else {
+                // A stable ID helps Compose reuse the correct item during updates.
                 items(filteredTransactions, key = { it.id }) { transaction ->
                     TransactionCard(
                         transaction = transaction,

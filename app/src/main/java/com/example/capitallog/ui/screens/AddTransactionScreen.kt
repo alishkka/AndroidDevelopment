@@ -38,11 +38,13 @@ fun AddTransactionScreen(
     onBack: () -> Unit,
     onSave: (Transaction) -> Unit,
 ) {
+    // Each input is observable Compose state, so the form updates immediately.
     var type by remember { mutableStateOf(TransactionType.Expense) }
     var amount by remember { mutableStateOf("34.80") }
     var category by remember { mutableStateOf("Food") }
     var date by remember { mutableStateOf("Sep 29, 2026") }
     var note by remember { mutableStateOf("Weekly groceries") }
+    // Invalid text becomes null and prevents the form from being submitted.
     val parsedAmount = amount.toDoubleOrNull()
 
     Scaffold(
@@ -105,6 +107,7 @@ fun AddTransactionScreen(
             Spacer(Modifier.height(Spacing.small))
             Button(
                 onClick = {
+                    // The screen returns a new model through a callback; navigation owns the list.
                     onSave(
                         Transaction(
                             id = "TXN-${System.currentTimeMillis()}",
