@@ -1,71 +1,117 @@
 package com.example.capitallog.navigation
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
-import com.example.capitallog.data.sampleTransactions
-import com.example.capitallog.ui.screens.AddTransactionScreen
-import com.example.capitallog.ui.screens.InvestmentCalculatorScreen
-import com.example.capitallog.ui.screens.TransactionDetailScreen
-import com.example.capitallog.ui.screens.TransactionsScreen
+import com.example.capitallog.ui.screens.AddTransactionRoute
+import com.example.capitallog.ui.screens.InvestmentCalculatorRoute
+import com.example.capitallog.ui.screens.TransactionDetailRoute
+import com.example.capitallog.ui.screens.TransactionsRoute
+import com.example.capitallog.ui.screens.TransactionsViewModel
 
+// Названия маршрутов между экранами.
 private object Routes {
     const val Transactions = "transactions"
     const val Add = "add"
     const val Investment = "investment"
+
+    // Имя аргумента, который передаём экрану деталей.
     const val DetailArgument = "transactionId"
     const val Detail = "detail/{$DetailArgument}"
 
+    // Собираем маршрут для конкретной операции.
     fun detail(id: String) = "detail/$id"
 }
 
 @Composable
 fun FinTrackerApp() {
+    // Управляет переходами и историей экранов.
     val navController = rememberNavController()
-    // This observable list is the single source of truth for the current session.
-    var transactions by remember { mutableStateOf(sampleTransactions) }
 
-    NavHost(navController = navController, startDestination = Routes.Transactions) {
+    // Получаем одну общую ViewModel для этих экранов.
+    // viewModel() сохраняет её при повороте Activity.
+    // При перерисовке Compose новый экземпляр не создаётся.
+    val transactionsViewModel: TransactionsViewModel = viewModel()
+
+    NavHost(
+        navController = navController,
+        startDestination = Routes.Transactions,
+    ) {
         composable(Routes.Transactions) {
-            TransactionsScreen(
-                transactions = transactions,
-                // The selected transaction ID becomes part of the detail route.
-                onTransactionClick = { id -> navController.navigate(Routes.detail(id)) },
-                onAddClick = { navController.navigate(Routes.Add) },
-                onInvestmentClick = { navController.navigate(Routes.Investment) },
-            )
-        }
-        composable(
-            route = Routes.Detail,
-            arguments = listOf(navArgument(Routes.DetailArgument) { type = NavType.StringType }),
-        ) { backStackEntry ->
-            // Read the ID from navigation and find the matching transaction.
-            val id = backStackEntry.arguments?.getString(Routes.DetailArgument)
-            TransactionDetailScreen(
-                transaction = transactions.find { it.id == id },
-                onBack = { navController.popBackStack() },
-                onEdit = { navController.navigate(Routes.Add) },
-            )
-        }
-        composable(Routes.Add) {
-            AddTransactionScreen(
-                onBack = { navController.popBackStack() },
-                onSave = { transaction ->
-                    // Replacing the list value triggers Compose recomposition.
-                    transactions = listOf(transaction) + transactions
-                    navController.popBackStack(Routes.Transactions, inclusive = false)
+            // Route получает состояние из ViewModel
+            // и передаёт его вместе с событиями в экран.
+            TransactionsRoute(
+                viewModel = transactionsViewModel,
+                onTransactionClick = { id ->
+                    navController.navigate(Routes.detail(id))
+                },
+                onAddClick = {
+                    navController.navigate(Routes.Add)
+                },
+                onInvestmentClick = {
+                    navController.navigate(Routes.Investment)
                 },
             )
         }
+
+        composable(
+            route = Routes.Detail,
+            arguments = listOf(
+                navArgument(Routes.DetailArgument) {
+                    type = NavType.StringType
+                }
+            ),
+        ) { backStackEntry ->
+            // Получаем ID из адреса экрана.
+            val id = backStackEntry.arguments
+                ?.getString(Routes.DetailArgument)
+
+            TransactionDetailRoute(
+                viewModel = transactionsViewModel,
+                transactionId = id,
+
+                onBack = {
+                    navController.popBackStack()
+                },
+
+                // Пока сохраняем существующее поведение:
+                // кнопка Edit открывает форму добавления.
+                onEdit = {
+                    navController.navigate(Routes.Add)
+                },
+            )
+        }
+
+        composable(Routes.Add) {
+            AddTransactionRoute(
+                onBack = {
+                    navController.popBackStack()
+                },
+                onSave = { transaction ->
+                    // Передаём новую операцию во ViewModel.
+                    // Она добавит её через Repository
+                    // и обновит состояние списка.
+                    transactionsViewModel.onAddTransaction(transaction)
+
+                    // Возвращаемся к списку операций.
+                    navController.popBackStack(
+                        Routes.Transactions,
+                        inclusive = false,
+                    )
+                },
+            )
+        }
+
         composable(Routes.Investment) {
-            InvestmentCalculatorScreen(onBack = { navController.popBackStack() })
+            InvestmentCalculatorRoute(
+                onBack = {
+                    navController.popBackStack()
+                },
+            )
         }
     }
 }

@@ -17,6 +17,12 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -35,28 +41,58 @@ import com.example.capitallog.ui.components.formattedAmount
 import com.example.capitallog.ui.theme.CapitalLogTheme
 import com.example.capitallog.ui.theme.Spacing
 
+data class TransactionDetailUiState(
+    val transaction: Transaction? = null,
+    val isLoading: Boolean = false,
+    val error: String? = null,
+)
+
 @Composable
-fun TransactionDetailScreen(
-    transaction: Transaction?,
+fun TransactionDetailRoute(
+    viewModel: TransactionsViewModel,
+    transactionId: String?,
     onBack: () -> Unit,
     onEdit: () -> Unit,
 ) {
+    // remember хранит подписку, а не данные приложения.
+    val detailFlow = remember(viewModel, transactionId) {
+        viewModel.observeTransaction(transactionId)
+    }
+    val state by detailFlow.collectAsStateWithLifecycle(
+        initialValue = TransactionDetailUiState(isLoading = true),
+    )
+    TransactionDetailScreen(state, onBack, onEdit)
+}
+
+@Composable
+fun TransactionDetailScreen(
+    uiState: TransactionDetailUiState,
+    onBack: () -> Unit,
+    onEdit: () -> Unit,
+) {
+    val transaction = uiState.transaction
     Scaffold(
         topBar = { FinTopBar(title = "Transaction details", onBack = onBack) },
     ) { innerPadding ->
-        if (transaction == null) {
+        if (uiState.isLoading || uiState.error != null || transaction == null) {
             Column(
                 modifier = Modifier.fillMaxSize().padding(innerPadding).padding(Spacing.large),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center,
             ) {
-                Text("Transaction not found", style = MaterialTheme.typography.titleLarge)
+                if (uiState.isLoading) CircularProgressIndicator()
+                Text(
+                    if (uiState.isLoading) "Loading transaction…"
+                    else uiState.error ?: "Transaction not found",
+                    style = MaterialTheme.typography.titleLarge,
+                )
                 Spacer(Modifier.height(Spacing.medium))
                 Button(onClick = onBack) { Text("Back to transactions") }
             }
         } else {
             Column(
-                modifier = Modifier.fillMaxSize().padding(innerPadding).padding(Spacing.medium),
+                modifier = Modifier.fillMaxSize().padding(innerPadding)
+                    .verticalScroll(rememberScrollState()).padding(Spacing.medium),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Image(
@@ -128,5 +164,5 @@ private fun DetailRow(label: String, value: String) {
 @Preview(showBackground = true)
 @Composable
 private fun TransactionDetailScreenPreview() {
-    CapitalLogTheme { TransactionDetailScreen(sampleTransactions[1], {}, {}) }
+    CapitalLogTheme { TransactionDetailScreen(TransactionDetailUiState(sampleTransactions[1]), {}, {}) }
 }

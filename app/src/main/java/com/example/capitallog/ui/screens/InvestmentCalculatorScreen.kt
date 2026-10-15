@@ -1,5 +1,9 @@
 package com.example.capitallog.ui.screens
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -19,9 +23,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
@@ -33,21 +34,31 @@ import com.example.capitallog.ui.components.SectionHeader
 import com.example.capitallog.ui.theme.CapitalLogTheme
 import com.example.capitallog.ui.theme.Spacing
 import java.util.Locale
-import kotlin.math.pow
+
+// Route связывает ViewModel и экран; экран получает только состояние и события.
+@Composable
+fun InvestmentCalculatorRoute(onBack: () -> Unit) {
+    val viewModel: InvestmentCalculatorViewModel = viewModel()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    InvestmentCalculatorScreen(state, viewModel::onMonthlyChange,
+        viewModel::onInterestChange, viewModel::onYearsChange,
+        viewModel::onCalculate, onBack)
+}
 
 @Composable
-fun InvestmentCalculatorScreen(onBack: () -> Unit) {
-    // Inputs and the calculated result survive normal recompositions.
-    var monthlyDeposit by remember { mutableStateOf("150") }
-    var annualInterest by remember { mutableStateOf("6") }
-    var years by remember { mutableStateOf("10") }
-    var result by remember { mutableStateOf(calculateInvestment(150.0, 6.0, 10)) }
-
+fun InvestmentCalculatorScreen(
+    uiState: InvestmentUiState,
+    onMonthlyChange: (String) -> Unit,
+    onInterestChange: (String) -> Unit,
+    onYearsChange: (String) -> Unit,
+    onCalculate: () -> Unit,
+    onBack: () -> Unit,
+) {
     Scaffold(
         topBar = { FinTopBar(title = "Investment calculator", onBack = onBack) },
     ) { innerPadding ->
         Column(
-            modifier = Modifier.fillMaxSize().padding(innerPadding).padding(Spacing.medium),
+            modifier = Modifier.fillMaxSize().padding(innerPadding).verticalScroll(rememberScrollState()).padding(Spacing.medium),
             verticalArrangement = Arrangement.spacedBy(Spacing.medium),
         ) {
             Text(
@@ -56,8 +67,8 @@ fun InvestmentCalculatorScreen(onBack: () -> Unit) {
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             OutlinedTextField(
-                value = monthlyDeposit,
-                onValueChange = { monthlyDeposit = it },
+                value = uiState.monthlyDeposit,
+                onValueChange = onMonthlyChange,
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text("Monthly deposit") },
                 prefix = { Text("$") },
@@ -69,8 +80,8 @@ fun InvestmentCalculatorScreen(onBack: () -> Unit) {
                 horizontalArrangement = Arrangement.spacedBy(Spacing.small),
             ) {
                 OutlinedTextField(
-                    value = annualInterest,
-                    onValueChange = { annualInterest = it },
+                    value = uiState.annualInterest,
+                    onValueChange = onInterestChange,
                     modifier = Modifier.weight(1f),
                     label = { Text("Interest") },
                     suffix = { Text("%") },
@@ -78,8 +89,8 @@ fun InvestmentCalculatorScreen(onBack: () -> Unit) {
                     singleLine = true,
                 )
                 OutlinedTextField(
-                    value = years,
-                    onValueChange = { years = it },
+                    value = uiState.years,
+                    onValueChange = onYearsChange,
                     modifier = Modifier.weight(1f),
                     label = { Text("Years") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -87,17 +98,12 @@ fun InvestmentCalculatorScreen(onBack: () -> Unit) {
                 )
             }
             Button(
-                onClick = {
-                    result = calculateInvestment(
-                        monthlyDeposit.toDoubleOrNull() ?: 0.0,
-                        annualInterest.toDoubleOrNull() ?: 0.0,
-                        years.toIntOrNull() ?: 0,
-                    )
-                },
+                onClick = onCalculate,
                 modifier = Modifier.fillMaxWidth().height(Spacing.touchTarget),
             ) {
                 Text("Calculate")
             }
+            uiState.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 colors = CardDefaults.cardColors(
@@ -107,21 +113,21 @@ fun InvestmentCalculatorScreen(onBack: () -> Unit) {
                 Column(Modifier.padding(Spacing.medium)) {
                     Text("FUTURE AMOUNT", style = MaterialTheme.typography.labelSmall)
                     Text(
-                        String.format(Locale.US, "$%,.0f", result),
+                        uiState.result?.let { String.format(Locale.US, "$%,.0f", it) } ?: "—",
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.SemiBold,
                     )
                 }
             }
             SectionHeader("Projected growth", "Portfolio value")
-            GrowthChart()
+            GrowthChart(uiState.growth)
             Card(
                 colors = CardDefaults.cardColors(
                     containerColor = MaterialTheme.colorScheme.surfaceVariant,
                 ),
             ) {
                 Text(
-                    "Tip: Automating deposits can make consistency easier - even when markets move.",
+                    uiState.tip,
                     modifier = Modifier.padding(Spacing.medium),
                     style = MaterialTheme.typography.bodyMedium,
                 )
@@ -138,7 +144,7 @@ fun InvestmentCalculatorScreen(onBack: () -> Unit) {
 }
 
 @Composable
-private fun GrowthChart() {
+private fun GrowthChart(points: List<Float>) {
     val lineColor = MaterialTheme.colorScheme.primary
     val gridColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)
     // Canvas uses the available width, so the chart adapts to different screens.
@@ -147,41 +153,26 @@ private fun GrowthChart() {
             val y = size.height * index / 3f
             drawLine(gridColor, Offset(0f, y), Offset(size.width, y))
         }
+        if (points.size < 2) return@Canvas
         val path = Path().apply {
-            moveTo(0f, size.height)
-            cubicTo(
-                size.width * 0.25f,
-                size.height * 0.95f,
-                size.width * 0.55f,
-                size.height * 0.45f,
-                size.width,
-                size.height * 0.08f,
-            )
+            points.forEachIndexed { index, value ->
+                val x = size.width * index / (points.size - 1)
+                val y = size.height * (1f - value)
+                if (index == 0) moveTo(x, y) else lineTo(x, y)
+            }
         }
         drawPath(path, lineColor, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 6f))
-    }
-}
-
-private fun calculateInvestment(monthly: Double, annualPercent: Double, years: Int): Double {
-    val months = years.coerceAtLeast(0) * 12
-    if (months == 0) return 0.0
-    val monthlyRate = annualPercent.coerceAtLeast(0.0) / 100.0 / 12.0
-    // Future value of equal monthly deposits; zero interest is handled separately.
-    return if (monthlyRate == 0.0) {
-        monthly * months
-    } else {
-        monthly * ((1.0 + monthlyRate).pow(months) - 1.0) / monthlyRate
     }
 }
 
 @Preview(showBackground = true)
 @Composable
 private fun InvestmentCalculatorScreenPreview() {
-    CapitalLogTheme { InvestmentCalculatorScreen {} }
+    CapitalLogTheme { InvestmentCalculatorScreen(InvestmentUiState(result = 24581.0), {}, {}, {}, {}, {}) }
 }
 
 @Preview(showBackground = true)
 @Composable
 private fun GrowthChartPreview() {
-    CapitalLogTheme { GrowthChart() }
+    CapitalLogTheme { GrowthChart(listOf(0f, 0.2f, 0.5f, 1f)) }
 }

@@ -1,0 +1,47 @@
+package com.example.capitallog
+
+import com.example.capitallog.ui.screens.AddTransactionViewModel
+import com.example.capitallog.ui.screens.InvestmentCalculatorViewModel
+import org.junit.Assert.*
+import org.junit.Test
+
+class FinanceViewModelTest {
+    @Test fun zeroInterestReturnsTotalDeposits() {
+        val vm = InvestmentCalculatorViewModel()
+        vm.onMonthlyChange("100")
+        vm.onInterestChange("0")
+        vm.onYearsChange("2")
+        vm.onCalculate()
+        assertEquals(2400.0, vm.uiState.value.result!!, 0.001)
+    }
+
+    @Test fun compoundInterestAndChartMatchDepositsAtMonthEnd() {
+        val vm = InvestmentCalculatorViewModel()
+        vm.onMonthlyChange("100")
+        vm.onInterestChange("12")
+        vm.onYearsChange("1")
+        vm.onCalculate()
+        assertEquals(1268.2503, vm.uiState.value.result!!, 0.001)
+        assertEquals(listOf(0f, 1f), vm.uiState.value.growth)
+    }
+
+    @Test fun invalidCalculatorInputShowsErrorWithoutResult() {
+        val vm = InvestmentCalculatorViewModel()
+        vm.onMonthlyChange("NaN")
+        vm.onCalculate()
+        assertNotNull(vm.uiState.value.error)
+        assertNull(vm.uiState.value.result)
+    }
+
+    @Test fun formRejectsNegativeAmountAndAcceptsDecimalComma() {
+        val vm = AddTransactionViewModel()
+        vm.onAmountChange("-10")
+        assertFalse(vm.uiState.value.canSave)
+        assertNull(vm.createTransaction())
+        vm.onAmountChange("34,80")
+        vm.onNoteChange("Groceries")
+        val transaction = vm.createTransaction()!!
+        assertEquals(34.8, transaction.amount, 0.001)
+        assertEquals("Groceries", transaction.title)
+    }
+}

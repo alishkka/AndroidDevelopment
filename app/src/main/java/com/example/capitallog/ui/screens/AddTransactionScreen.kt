@@ -16,11 +16,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
@@ -34,24 +35,30 @@ import com.example.capitallog.ui.theme.CapitalLogTheme
 import com.example.capitallog.ui.theme.Spacing
 
 @Composable
-fun AddTransactionScreen(
-    onBack: () -> Unit,
-    onSave: (Transaction) -> Unit,
-) {
-    // Each input is observable Compose state, so the form updates immediately.
-    var type by remember { mutableStateOf(TransactionType.Expense) }
-    var amount by remember { mutableStateOf("34.80") }
-    var category by remember { mutableStateOf("Food") }
-    var date by remember { mutableStateOf("Sep 29, 2026") }
-    var note by remember { mutableStateOf("Weekly groceries") }
-    // Invalid text becomes null and prevents the form from being submitted.
-    val parsedAmount = amount.toDoubleOrNull()
+fun AddTransactionRoute(onBack: () -> Unit, onSave: (Transaction) -> Unit) {
+    val viewModel: AddTransactionViewModel = viewModel()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    AddTransactionScreen(state, viewModel::onTypeChange, viewModel::onAmountChange,
+        viewModel::onCategoryChange, viewModel::onDateChange, viewModel::onNoteChange,
+        onBack, { viewModel.createTransaction()?.let(onSave) })
+}
 
+@Composable
+fun AddTransactionScreen(
+    uiState: AddTransactionUiState,
+    onTypeChange: (TransactionType) -> Unit,
+    onAmountChange: (String) -> Unit,
+    onCategoryChange: (String) -> Unit,
+    onDateChange: (String) -> Unit,
+    onNoteChange: (String) -> Unit,
+    onBack: () -> Unit,
+    onSave: () -> Unit,
+) {
     Scaffold(
         topBar = { FinTopBar(title = "Add transaction", onBack = onBack) },
     ) { innerPadding ->
         Column(
-            modifier = Modifier.fillMaxSize().padding(innerPadding).padding(Spacing.medium),
+            modifier = Modifier.fillMaxSize().padding(innerPadding).verticalScroll(rememberScrollState()).padding(Spacing.medium),
             verticalArrangement = Arrangement.spacedBy(Spacing.medium),
         ) {
             Row(
@@ -60,22 +67,22 @@ fun AddTransactionScreen(
             ) {
                 CategoryChip(
                     label = "Income",
-                    selected = type == TransactionType.Income,
-                    onClick = { type = TransactionType.Income },
+                    selected = uiState.type == TransactionType.Income,
+                    onClick = { onTypeChange(TransactionType.Income) },
                 )
                 CategoryChip(
                     label = "Expense",
-                    selected = type == TransactionType.Expense,
-                    onClick = { type = TransactionType.Expense },
+                    selected = uiState.type == TransactionType.Expense,
+                    onClick = { onTypeChange(TransactionType.Expense) },
                 )
             }
             OutlinedTextField(
-                value = amount,
-                onValueChange = { amount = it },
+                value = uiState.amount,
+                onValueChange = onAmountChange,
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text("Amount") },
                 prefix = { Text("$") },
-                isError = amount.isNotEmpty() && parsedAmount == null,
+                isError = uiState.amountError,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 singleLine = true,
             )
@@ -84,21 +91,21 @@ fun AddTransactionScreen(
                 items(transactionCategories.drop(1)) { item ->
                     CategoryChip(
                         label = item,
-                        selected = category == item,
-                        onClick = { category = item },
+                        selected = uiState.category == item,
+                        onClick = { onCategoryChange(item) },
                     )
                 }
             }
             OutlinedTextField(
-                value = date,
-                onValueChange = { date = it },
+                value = uiState.date,
+                onValueChange = onDateChange,
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text("Date") },
                 singleLine = true,
             )
             OutlinedTextField(
-                value = note,
-                onValueChange = { note = it },
+                value = uiState.note,
+                onValueChange = onNoteChange,
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text("Note") },
                 minLines = 3,
@@ -106,27 +113,14 @@ fun AddTransactionScreen(
             )
             Spacer(Modifier.height(Spacing.small))
             Button(
-                onClick = {
-                    // The screen returns a new model through a callback; navigation owns the list.
-                    onSave(
-                        Transaction(
-                            id = "TXN-${System.currentTimeMillis()}",
-                            title = note.ifBlank { "New transaction" },
-                            category = category,
-                            amount = parsedAmount ?: 0.0,
-                            date = date,
-                            note = note,
-                            type = type,
-                        ),
-                    )
-                },
+                onClick = onSave,
                 modifier = Modifier.fillMaxWidth().height(Spacing.touchTarget),
-                enabled = parsedAmount != null && parsedAmount > 0.0 && date.isNotBlank(),
+                enabled = uiState.canSave,
             ) {
                 Text("Save transaction")
             }
             Text(
-                "You can edit this transaction later.",
+                "Your entries stay available while the app is running.",
                 modifier = Modifier.fillMaxWidth(),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -138,5 +132,5 @@ fun AddTransactionScreen(
 @Preview(showBackground = true)
 @Composable
 private fun AddTransactionScreenPreview() {
-    CapitalLogTheme { AddTransactionScreen({}, {}) }
+    CapitalLogTheme { AddTransactionScreen(AddTransactionUiState(), {}, {}, {}, {}, {}, {}, {}) }
 }
