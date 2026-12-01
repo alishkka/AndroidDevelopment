@@ -82,6 +82,7 @@ fun TransactionsScreen(
     onTransactionClick: (String) -> Unit,
     onAddClick: (TransactionType) -> Unit,
     onInvestmentClick: () -> Unit,
+    onRatesClick: () -> Unit = {},
     onSimulateError: (() -> Unit)? = null,
     onSignOut: () -> Unit = {},
     onDismissActionError: () -> Unit = {},
@@ -155,6 +156,17 @@ fun TransactionsScreen(
                         modifier = Modifier.weight(1f).height(104.dp),
                     )
                 }
+            }
+
+            item {
+                // Курсы валют: Retrofit + кэш в Room.
+                ActionTile(
+                    smallLabel = stringResource(R.string.tile_open),
+                    title = stringResource(R.string.rates_title),
+                    glyph = "₸",
+                    onClick = onRatesClick,
+                    modifier = Modifier.sidePadding().fillMaxWidth().height(80.dp),
+                )
             }
 
             item {

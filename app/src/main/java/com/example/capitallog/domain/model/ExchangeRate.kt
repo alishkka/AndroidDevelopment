@@ -5,4 +5,6 @@ package com.example.capitallog.domain.model
 data class ExchangeRate(
     val currency: String,
     val rateInTenge: Double,
+    // When the rate was downloaded; shown as "Updated at" when the app is offline.
+    val updatedAtMillis: Long,
 )

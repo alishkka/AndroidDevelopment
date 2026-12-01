@@ -96,4 +96,15 @@
     <string name="delete_confirm_title">Операцияны жою керек пе?</string>
     <string name="delete_confirm_text">Ол барлық құрылғыларыңыздан жойылады.</string>
     <string name="error_save_transaction">Өзгерістерді сақтау мүмкін болмады. Байланысты тексеріңіз.</string>
+
+    <!-- Exchange rates (Retrofit + Room) -->
+    <string name="rates_title">Валюта бағамдары</string>
+    <string name="rates_refresh">Жаңарту</string>
+    <string name="rates_loading">Валюта бағамдары жүктелуде…</string>
+    <string name="rates_error">Бағамдарды жүктеу мүмкін болмады. Интернет байланысын тексеріңіз.</string>
+    <string name="rates_empty_title">Әзірге бағамдар жоқ</string>
+    <string name="rates_empty_hint">Соңғы бағамдарды жүктеу үшін «Жаңарту» түймесін басыңыз.</string>
+    <string name="rates_offline">Желі жоқ. %1$s сақталған бағамдар көрсетілген.</string>
+    <string name="rates_updated">Жаңартылды: %1$s</string>
+    <string name="rates_per_unit">1 %1$s</string>
 </resources>
