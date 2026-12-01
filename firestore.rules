@@ -1,0 +1,12 @@
+rules_version = '2';
+// SIS7 Step 5: опубликовать в консоли Firebase › Firestore Database › Rules › Publish.
+// Только владелец (request.auth.uid == userId) читает и пишет свои данные:
+// users/{uid} (поле fcmToken) и users/{uid}/transactions/**.
+// Всё остальное по умолчанию запрещено — база НЕ в test mode.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/{document=**} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}
