@@ -1,3 +1,99 @@
 <resources>
     <string name="app_name">CapitalLog</string>
+
+    <!-- Home -->
+    <string name="welcome">Welcome</string>
+    <string name="welcome_brand">FinTracker!</string>
+    <string name="available_balance">Available balance</string>
+    <string name="recent_income">Recent income</string>
+    <string name="recent_expenses">Recent expenses</string>
+    <string name="tile_add">Add</string>
+    <string name="tile_open">Open</string>
+    <string name="tile_expense">Expense</string>
+    <string name="tile_income">Income</string>
+    <string name="tile_invest">Invest</string>
+    <string name="report_title">Spending report</string>
+    <string name="report_empty">No expenses yet</string>
+    <string name="section_transactions">Transactions</string>
+    <string name="items_count">Items: %1$d</string>
+    <string name="search_label">Search transactions</string>
+    <string name="loading_transactions">Loading transactions…</string>
+    <string name="error_load_transactions">Could not load transactions.</string>
+    <string name="retry">Retry</string>
+    <string name="debug_test_error">Test loading error</string>
+    <string name="empty_title">No transactions yet</string>
+    <string name="empty_hint">Add your first entry to start tracking.</string>
+    <string name="language_label">Language</string>
+    <string name="theme_to_light">Switch to light theme</string>
+    <string name="theme_to_dark">Switch to dark theme</string>
+    <string name="back">Back</string>
+    <string name="cd_wallet_for">Wallet icon for %1$s</string>
+    <string name="cd_empty_wallet">Empty wallet</string>
+
+    <!-- Categories -->
+    <string name="category_all">All</string>
+    <string name="category_food">Food</string>
+    <string name="category_transport">Transport</string>
+    <string name="category_study">Study</string>
+    <string name="category_housing">Housing</string>
+    <string name="category_income">Income</string>
+    <string name="category_other">Other</string>
+
+    <!-- Details -->
+    <string name="detail_title">Transaction details</string>
+    <string name="detail_loading">Loading transaction…</string>
+    <string name="detail_not_found">Transaction not found</string>
+    <string name="detail_back">Back to transactions</string>
+    <string name="detail_info">Information</string>
+    <string name="label_category">Category</string>
+    <string name="label_date">Date</string>
+    <string name="label_note">Note</string>
+    <string name="edit">Edit</string>
+    <string name="done">Done</string>
+
+    <!-- Add transaction -->
+    <string name="add_title">Add transaction</string>
+    <string name="type_income">Income</string>
+    <string name="type_expense">Expense</string>
+    <string name="label_amount">Amount</string>
+    <string name="save_transaction">Save transaction</string>
+    <string name="add_hint">Entries are saved to your account and sync across devices.</string>
+    <string name="new_transaction">New transaction</string>
+
+    <!-- Investment calculator -->
+    <string name="calc_title">Investment calculator</string>
+    <string name="calc_intro">Explore how consistent monthly investing may grow over time.</string>
+    <string name="calc_monthly">Monthly deposit</string>
+    <string name="calc_interest">Interest</string>
+    <string name="calc_years">Years</string>
+    <string name="calc_button">Calculate</string>
+    <string name="calc_future">FUTURE AMOUNT</string>
+    <string name="calc_projected">Projected growth</string>
+    <string name="calc_portfolio">Portfolio value</string>
+    <string name="calc_tip">Tip: Regular deposits can help build a savings habit.</string>
+    <string name="calc_disclaimer">For educational purposes only</string>
+    <string name="calc_error_input">Enter a positive deposit, interest 0–100%, and years 1–100.</string>
+    <string name="calc_error_range">The result is outside the supported numeric range.</string>
+
+    <!-- Investment reminder -->
+    <string name="reminder_title">Contribution reminder</string>
+    <string name="reminder_intro">Set a timer and we will remind you to make your investment deposit.</string>
+    <string name="reminder_minutes">Remind me in (minutes)</string>
+    <string name="reminder_start">Start reminder</string>
+    <string name="reminder_stop">Cancel</string>
+    <string name="reminder_done">Reminder sent!</string>
+    <string name="reminder_error_minutes">Enter a time from 0.1 to 1440 minutes.</string>
+    <string name="reminder_error_permission">Notifications are blocked. Allow them in settings to get reminders.</string>
+    <string name="reminder_error_failed">Could not show the notification. Try again.</string>
+    <string name="reminder_open_settings">Open settings</string>
+    <string name="reminder_channel_name">Investment reminders</string>
+    <string name="reminder_notification_title">Time to invest</string>
+    <string name="reminder_notification_text">Don\'t forget your monthly contribution to your portfolio.</string>
+
+    <!-- SIS7: Firestore -->
+    <string name="edit_title">Edit transaction</string>
+    <string name="delete">Delete</string>
+    <string name="delete_confirm_title">Delete transaction?</string>
+    <string name="delete_confirm_text">It will be removed from all your devices.</string>
+    <string name="error_save_transaction">Could not save changes. Check your connection.</string>
 </resources>

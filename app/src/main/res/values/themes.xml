@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 
-    <style name="Theme.CapitalLog" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- Фон окна до первого кадра Compose; дальше фон рисует тема приложения. -->
+    <style name="Theme.CapitalLog" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#FFF3F4EC</item>
+    </style>
 </resources>
