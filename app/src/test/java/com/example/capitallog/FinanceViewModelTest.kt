@@ -1,7 +1,7 @@
 package com.example.capitallog
 
-import com.example.capitallog.ui.screens.AddTransactionViewModel
-import com.example.capitallog.ui.screens.InvestmentCalculatorViewModel
+import com.example.capitallog.presentation.screens.AddTransactionViewModel
+import com.example.capitallog.presentation.screens.InvestmentCalculatorViewModel
 import org.junit.Assert.*
 import org.junit.Test
 

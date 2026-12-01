@@ -1,12 +1,11 @@
-package com.example.capitallog.ui.screens
+package com.example.capitallog.presentation.screens
 
 import androidx.lifecycle.ViewModel
-import com.example.capitallog.model.Transaction
-import com.example.capitallog.model.TransactionType
+import com.example.capitallog.domain.model.Transaction
+import com.example.capitallog.domain.model.TransactionType
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import java.util.UUID
 
 data class AddTransactionUiState(
     val type: TransactionType = TransactionType.Expense,
@@ -16,6 +15,9 @@ data class AddTransactionUiState(
     val note: String = "",
     val amountError: Boolean = false,
     val canSave: Boolean = false,
+    // id документа в Firestore, если редактируем существующую операцию.
+    val editingId: String? = null,
+    val originalTitle: String = "",
 )
 
 class AddTransactionViewModel : ViewModel() {
@@ -37,11 +39,26 @@ class AddTransactionViewModel : ViewModel() {
     fun onDateChange(value: String) = change { it.copy(date = value) }
     fun onNoteChange(value: String) = change { it.copy(note = value) }
 
+    // Заполняем форму данными операции, которую редактируем.
+    fun startEditing(transaction: Transaction) = change {
+        it.copy(
+            editingId = transaction.id,
+            originalTitle = transaction.title,
+            type = transaction.type,
+            amount = transaction.amount.toString(),
+            category = transaction.category,
+            date = transaction.date,
+            note = transaction.note,
+        )
+    }
+
     // Проверка и создание модели выполняются вне composable.
-    fun createTransaction(): Transaction? {
+    fun createTransaction(defaultTitle: String = "New transaction"): Transaction? {
         val state = _uiState.value
         if (!state.canSave) return null
-        return Transaction("TXN-${UUID.randomUUID()}", state.note.ifBlank { "New transaction" },
+        // Новой операции id выдаст Firestore, у редактируемой id уже есть.
+        val title = state.note.ifBlank { state.originalTitle.ifBlank { defaultTitle } }
+        return Transaction(state.editingId.orEmpty(), title,
             state.category, state.amount.replace(',', '.').toDouble(), state.date, state.note, state.type)
     }
 }
