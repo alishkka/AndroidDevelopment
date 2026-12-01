@@ -1,4 +1,4 @@
-package com.example.capitallog.ui.screens
+package com.example.capitallog.presentation.screens
 
 import androidx.lifecycle.ViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -6,14 +6,16 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlin.math.pow
 
+// Тип ошибки; текст берётся из ресурсов на языке интерфейса.
+enum class InvestmentError { InvalidInput, OutOfRange }
+
 data class InvestmentUiState(
     val monthlyDeposit: String = "150",
     val annualInterest: String = "6",
     val years: String = "10",
     val result: Double? = null,
     val growth: List<Float> = emptyList(),
-    val error: String? = null,
-    val tip: String = "Tip: Regular deposits can help build a savings habit.",
+    val error: InvestmentError? = null,
 )
 
 class InvestmentCalculatorViewModel : ViewModel() {
@@ -41,13 +43,13 @@ class InvestmentCalculatorViewModel : ViewModel() {
         if (monthly == null || !monthly.isFinite() || monthly <= 0 ||
             interest == null || !interest.isFinite() || interest !in 0.0..100.0 ||
             years == null || years !in 1..100) {
-            _uiState.update { it.copy(error = "Enter a positive deposit, interest 0–100%, and years 1–100.") }
+            _uiState.update { it.copy(error = InvestmentError.InvalidInput) }
             return
         }
         val values = (0..years).map { futureValue(monthly, interest, it) }
         val result = values.last()
         if (!result.isFinite() || result <= 0.0) {
-            _uiState.update { it.copy(result = null, growth = emptyList(), error = "The result is outside the supported numeric range.") }
+            _uiState.update { it.copy(result = null, growth = emptyList(), error = InvestmentError.OutOfRange) }
             return
         }
         _uiState.update {

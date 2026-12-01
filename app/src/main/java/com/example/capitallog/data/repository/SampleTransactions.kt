@@ -1,7 +1,7 @@
-package com.example.capitallog.data
+package com.example.capitallog.data.repository
 
-import com.example.capitallog.model.Transaction
-import com.example.capitallog.model.TransactionType
+import com.example.capitallog.domain.model.Transaction
+import com.example.capitallog.domain.model.TransactionType
 
 val sampleTransactions = listOf(
     Transaction("TXN-240929-017", "Campus library shift", "Income", 240.00, "Sep 29, 2026", "Weekend library shift.", TransactionType.Income),

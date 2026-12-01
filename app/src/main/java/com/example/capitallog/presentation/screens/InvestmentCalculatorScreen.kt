@@ -1,10 +1,7 @@
-package com.example.capitallog.ui.screens
+package com.example.capitallog.presentation.screens
 
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -13,7 +10,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -22,27 +22,45 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
-import com.example.capitallog.ui.components.FinTopBar
-import com.example.capitallog.ui.components.SectionHeader
-import com.example.capitallog.ui.theme.CapitalLogTheme
-import com.example.capitallog.ui.theme.Spacing
+import androidx.lifecycle.ViewModelStoreOwner
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.capitallog.R
+import com.example.capitallog.presentation.components.FinTopBar
+import com.example.capitallog.presentation.components.SectionHeader
+import com.example.capitallog.presentation.theme.CapitalLogTheme
+import com.example.capitallog.presentation.theme.GradientInk
+import com.example.capitallog.presentation.theme.HeaderGradient
+import com.example.capitallog.presentation.theme.Spacing
+import org.koin.androidx.compose.koinViewModel
+import org.koin.compose.koinInject
+import com.example.capitallog.domain.analytics.AnalyticsScreens
+import com.example.capitallog.domain.analytics.AnalyticsTracker
 import java.util.Locale
 
 // Route связывает ViewModel и экран; экран получает только состояние и события.
 @Composable
-fun InvestmentCalculatorRoute(onBack: () -> Unit) {
-    val viewModel: InvestmentCalculatorViewModel = viewModel()
+fun InvestmentCalculatorRoute(
+    onBack: () -> Unit,
+    reminderViewModelStoreOwner: ViewModelStoreOwner,
+    viewModel: InvestmentCalculatorViewModel = koinViewModel()
+) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val analytics: AnalyticsTracker = koinInject()
+    LaunchedEffect(Unit) { analytics.logScreenView(AnalyticsScreens.InvestmentCalculator) }
     InvestmentCalculatorScreen(state, viewModel::onMonthlyChange,
         viewModel::onInterestChange, viewModel::onYearsChange,
-        viewModel::onCalculate, onBack)
+        viewModel::onCalculate, onBack,
+        reminder = { InvestmentReminderRoute(reminderViewModelStoreOwner) })
 }
 
 @Composable
@@ -53,16 +71,18 @@ fun InvestmentCalculatorScreen(
     onYearsChange: (String) -> Unit,
     onCalculate: () -> Unit,
     onBack: () -> Unit,
+    // Слот для напоминания: превью экрана работают без Android-уведомлений.
+    reminder: @Composable () -> Unit = {},
 ) {
     Scaffold(
-        topBar = { FinTopBar(title = "Investment calculator", onBack = onBack) },
+        topBar = { FinTopBar(title = stringResource(R.string.calc_title), onBack = onBack) },
     ) { innerPadding ->
         Column(
             modifier = Modifier.fillMaxSize().padding(innerPadding).verticalScroll(rememberScrollState()).padding(Spacing.medium),
             verticalArrangement = Arrangement.spacedBy(Spacing.medium),
         ) {
             Text(
-                "Explore how consistent monthly investing may grow over time.",
+                stringResource(R.string.calc_intro),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -70,7 +90,7 @@ fun InvestmentCalculatorScreen(
                 value = uiState.monthlyDeposit,
                 onValueChange = onMonthlyChange,
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("Monthly deposit") },
+                label = { Text(stringResource(R.string.calc_monthly)) },
                 prefix = { Text("$") },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 singleLine = true,
@@ -83,7 +103,7 @@ fun InvestmentCalculatorScreen(
                     value = uiState.annualInterest,
                     onValueChange = onInterestChange,
                     modifier = Modifier.weight(1f),
-                    label = { Text("Interest") },
+                    label = { Text(stringResource(R.string.calc_interest)) },
                     suffix = { Text("%") },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                     singleLine = true,
@@ -92,7 +112,7 @@ fun InvestmentCalculatorScreen(
                     value = uiState.years,
                     onValueChange = onYearsChange,
                     modifier = Modifier.weight(1f),
-                    label = { Text("Years") },
+                    label = { Text(stringResource(R.string.calc_years)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     singleLine = true,
                 )
@@ -101,40 +121,59 @@ fun InvestmentCalculatorScreen(
                 onClick = onCalculate,
                 modifier = Modifier.fillMaxWidth().height(Spacing.touchTarget),
             ) {
-                Text("Calculate")
+                Text(stringResource(R.string.calc_button))
             }
-            uiState.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                ),
+            uiState.error?.let { error ->
+                Text(
+                    text = stringResource(
+                        when (error) {
+                            InvestmentError.InvalidInput -> R.string.calc_error_input
+                            InvestmentError.OutOfRange -> R.string.calc_error_range
+                        },
+                    ),
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(Spacing.panel))
+                    .background(HeaderGradient)
+                    .padding(Spacing.medium),
             ) {
-                Column(Modifier.padding(Spacing.medium)) {
-                    Text("FUTURE AMOUNT", style = MaterialTheme.typography.labelSmall)
-                    Text(
-                        uiState.result?.let { String.format(Locale.US, "$%,.0f", it) } ?: "—",
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.SemiBold,
-                    )
-                }
+                Text(
+                    stringResource(R.string.calc_future),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = GradientInk,
+                )
+                Text(
+                    uiState.result?.let { String.format(Locale.US, "$%,.0f", it) } ?: "—",
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = GradientInk,
+                )
             }
-            SectionHeader("Projected growth", "Portfolio value")
+            // Напоминание сразу под результатом, чтобы его не нужно было искать.
+            reminder()
+            SectionHeader(
+                stringResource(R.string.calc_projected),
+                stringResource(R.string.calc_portfolio),
+            )
             GrowthChart(uiState.growth)
             Card(
                 colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.surfaceVariant,
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
                 ),
             ) {
                 Text(
-                    uiState.tip,
+                    stringResource(R.string.calc_tip),
                     modifier = Modifier.padding(Spacing.medium),
                     style = MaterialTheme.typography.bodyMedium,
                 )
             }
             Spacer(Modifier.height(Spacing.extraSmall))
             Text(
-                "For educational purposes only",
+                stringResource(R.string.calc_disclaimer),
                 modifier = Modifier.fillMaxWidth(),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
