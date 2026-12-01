@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "359668187737",
+    "project_id": "capitallog-d5115",
+    "storage_bucket": "capitallog-d5115.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:359668187737:android:ca4147e58a5aa5fbcea748",
+        "android_client_info": {
+          "package_name": "com.example.capitallog"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCp75dQUSyCmuVHK6UJq-XihlErFXzZcjs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
