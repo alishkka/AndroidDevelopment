@@ -96,4 +96,15 @@
     <string name="delete_confirm_title">Удалить операцию?</string>
     <string name="delete_confirm_text">Она исчезнет на всех ваших устройствах.</string>
     <string name="error_save_transaction">Не удалось сохранить изменения. Проверьте подключение.</string>
+
+    <!-- Exchange rates (Retrofit + Room) -->
+    <string name="rates_title">Курсы валют</string>
+    <string name="rates_refresh">Обновить</string>
+    <string name="rates_loading">Загружаем курсы валют…</string>
+    <string name="rates_error">Не удалось загрузить курсы. Проверьте подключение к интернету.</string>
+    <string name="rates_empty_title">Курсов пока нет</string>
+    <string name="rates_empty_hint">Нажмите «Обновить», чтобы загрузить свежие курсы.</string>
+    <string name="rates_offline">Нет сети. Показаны курсы, сохранённые %1$s.</string>
+    <string name="rates_updated">Обновлено: %1$s</string>
+    <string name="rates_per_unit">1 %1$s</string>
 </resources>

@@ -10,7 +10,10 @@ import com.example.capitallog.domain.analytics.AnalyticsTracker
 import com.example.capitallog.domain.repository.AuthRepository
 import com.example.capitallog.domain.repository.ExchangeRateRepository
 import com.example.capitallog.domain.repository.TransactionRepository
+import com.example.capitallog.domain.usecase.ObserveExchangeRatesUseCase
+import com.example.capitallog.domain.usecase.RefreshExchangeRatesUseCase
 import com.example.capitallog.presentation.auth.AuthViewModel
+import com.example.capitallog.presentation.rates.ExchangeRatesViewModel
 import com.example.capitallog.presentation.screens.AddTransactionViewModel
 import com.example.capitallog.presentation.screens.InvestmentCalculatorViewModel
 import com.example.capitallog.presentation.screens.InvestmentReminderViewModel
@@ -21,7 +24,8 @@ import org.koin.dsl.module
 
 val appModule = module {
     // Repositories: bound to their interfaces
-    single<ExchangeRateRepository> { ExchangeRateRepositoryImpl(get()) }
+    // ExchangeRateApi (Retrofit) + ExchangeRateDao (Room)
+    single<ExchangeRateRepository> { ExchangeRateRepositoryImpl(get(), get()) }
     // FirebaseFirestore + FirebaseAuth
     single<TransactionRepository> { TransactionRepositoryImpl(get(), get()) }
     // FirebaseAuth + FirebaseFirestore + FirebaseMessaging
@@ -30,10 +34,15 @@ val appModule = module {
     single<AnalyticsTracker> { FirebaseAnalyticsTracker(get()) }
     single<ReminderNotifier> { AndroidReminderNotifier(androidContext()) }
 
+    // Use cases
+    factory { ObserveExchangeRatesUseCase(get()) }
+    factory { RefreshExchangeRatesUseCase(get()) }
+
     // ViewModels
     viewModel { TransactionsViewModel(get(), get()) }
     viewModel { AddTransactionViewModel() }
     viewModel { InvestmentCalculatorViewModel() }
     viewModel { InvestmentReminderViewModel(get()) }
     viewModel { AuthViewModel(get()) }
+    viewModel { ExchangeRatesViewModel(get(), get()) }
 }

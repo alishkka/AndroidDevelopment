@@ -96,4 +96,15 @@
     <string name="delete_confirm_title">Delete transaction?</string>
     <string name="delete_confirm_text">It will be removed from all your devices.</string>
     <string name="error_save_transaction">Could not save changes. Check your connection.</string>
+
+    <!-- Exchange rates (Retrofit + Room) -->
+    <string name="rates_title">Exchange rates</string>
+    <string name="rates_refresh">Refresh</string>
+    <string name="rates_loading">Loading exchange rates…</string>
+    <string name="rates_error">Could not load exchange rates. Check your internet connection.</string>
+    <string name="rates_empty_title">No rates yet</string>
+    <string name="rates_empty_hint">Tap Refresh to download the latest rates.</string>
+    <string name="rates_offline">You are offline. Showing rates saved on %1$s.</string>
+    <string name="rates_updated">Updated: %1$s</string>
+    <string name="rates_per_unit">1 %1$s</string>
 </resources>

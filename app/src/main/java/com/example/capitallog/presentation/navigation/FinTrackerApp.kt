@@ -14,6 +14,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.example.capitallog.domain.model.TransactionType
 import com.example.capitallog.presentation.localization.AppLanguage
+import com.example.capitallog.presentation.rates.ExchangeRatesRoute
 import com.example.capitallog.presentation.screens.AddTransactionRoute
 import com.example.capitallog.presentation.screens.InvestmentCalculatorRoute
 import com.example.capitallog.presentation.screens.TransactionDetailRoute
@@ -29,6 +30,7 @@ private object Routes {
     const val AddArgument = "type"
     const val Add = "add/{$AddArgument}"
     const val Investment = "investment"
+    const val Rates = "rates"
     const val EditArgument = "transactionId"
     const val Edit = "edit/{$EditArgument}"
     fun edit(id: String) = "edit/$id"
@@ -95,6 +97,9 @@ fun FinTrackerApp(
                 },
                 onInvestmentClick = {
                     navController.navigate(Routes.Investment)
+                },
+                onRatesClick = {
+                    navController.navigate(Routes.Rates)
                 },
                 onSignOut = {
                     authViewModel.signOut()
@@ -197,6 +202,10 @@ fun FinTrackerApp(
                     navController.popBackStack()
                 },
             )
+        }
+
+        composable(Routes.Rates) {
+            ExchangeRatesRoute(onBack = { navController.popBackStack() })
         }
 
         composable(Routes.Investment) {

@@ -20,6 +20,7 @@ fun TransactionsRoute(
     onTransactionClick: (String) -> Unit,
     onAddClick: (TransactionType) -> Unit,
     onInvestmentClick: () -> Unit,
+    onRatesClick: () -> Unit,
     onSignOut: () -> Unit,
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -39,6 +40,7 @@ fun TransactionsRoute(
         onTransactionClick = onTransactionClick,
         onAddClick = onAddClick,
         onInvestmentClick = onInvestmentClick,
+        onRatesClick = onRatesClick,
         onSignOut = onSignOut,
         onDismissActionError = viewModel::onDismissActionError,
     )

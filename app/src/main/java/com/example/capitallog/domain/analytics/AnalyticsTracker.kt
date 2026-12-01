@@ -19,4 +19,5 @@ object AnalyticsScreens {
     const val AddTransaction = "add_transaction"
     const val EditTransaction = "edit_transaction"
     const val InvestmentCalculator = "investment_calculator"
+    const val ExchangeRates = "exchange_rates"
 }
