@@ -1,0 +1,99 @@
+<resources>
+    <string name="app_name">CapitalLog</string>
+
+    <!-- Home -->
+    <string name="welcome">Қош келдіңіз</string>
+    <string name="welcome_brand">FinTracker!</string>
+    <string name="available_balance">Қолжетімді баланс</string>
+    <string name="recent_income">Соңғы кірістер</string>
+    <string name="recent_expenses">Соңғы шығыстар</string>
+    <string name="tile_add">Қосу</string>
+    <string name="tile_open">Ашу</string>
+    <string name="tile_expense">Шығыс</string>
+    <string name="tile_income">Кіріс</string>
+    <string name="tile_invest">Инвест</string>
+    <string name="report_title">Шығыс есебі</string>
+    <string name="report_empty">Шығыс әлі жоқ</string>
+    <string name="section_transactions">Операциялар</string>
+    <string name="items_count">Операциялар саны: %1$d</string>
+    <string name="search_label">Операцияларды іздеу</string>
+    <string name="loading_transactions">Операциялар жүктелуде…</string>
+    <string name="error_load_transactions">Операцияларды жүктеу мүмкін болмады.</string>
+    <string name="retry">Қайталау</string>
+    <string name="debug_test_error">Жүктеу қатесін сынау</string>
+    <string name="empty_title">Операциялар әлі жоқ</string>
+    <string name="empty_hint">Есепті бастау үшін алғашқы жазбаңызды қосыңыз.</string>
+    <string name="language_label">Тіл</string>
+    <string name="theme_to_light">Жарық тақырыпқа ауысу</string>
+    <string name="theme_to_dark">Қараңғы тақырыпқа ауысу</string>
+    <string name="back">Артқа</string>
+    <string name="cd_wallet_for">Әмиян белгісі: %1$s</string>
+    <string name="cd_empty_wallet">Бос әмиян</string>
+
+    <!-- Categories -->
+    <string name="category_all">Барлығы</string>
+    <string name="category_food">Тағам</string>
+    <string name="category_transport">Көлік</string>
+    <string name="category_study">Оқу</string>
+    <string name="category_housing">Тұрғын үй</string>
+    <string name="category_income">Кіріс</string>
+    <string name="category_other">Басқа</string>
+
+    <!-- Details -->
+    <string name="detail_title">Операция мәліметтері</string>
+    <string name="detail_loading">Операция жүктелуде…</string>
+    <string name="detail_not_found">Операция табылмады</string>
+    <string name="detail_back">Операцияларға оралу</string>
+    <string name="detail_info">Ақпарат</string>
+    <string name="label_category">Санат</string>
+    <string name="label_date">Күні</string>
+    <string name="label_note">Ескертпе</string>
+    <string name="edit">Өзгерту</string>
+    <string name="done">Дайын</string>
+
+    <!-- Add transaction -->
+    <string name="add_title">Жаңа операция</string>
+    <string name="type_income">Кіріс</string>
+    <string name="type_expense">Шығыс</string>
+    <string name="label_amount">Сома</string>
+    <string name="save_transaction">Операцияны сақтау</string>
+    <string name="add_hint">Операциялар аккаунтыңызда сақталып, құрылғылар арасында синхрондалады.</string>
+    <string name="new_transaction">Жаңа операция</string>
+
+    <!-- Investment calculator -->
+    <string name="calc_title">Инвестициялық калькулятор</string>
+    <string name="calc_intro">Тұрақты ай сайынғы салымдар уақыт өте келе қалай өсетінін көріңіз.</string>
+    <string name="calc_monthly">Айлық жарна</string>
+    <string name="calc_interest">Пайыз</string>
+    <string name="calc_years">Жыл</string>
+    <string name="calc_button">Есептеу</string>
+    <string name="calc_future">БОЛАШАҚ СОМА</string>
+    <string name="calc_projected">Өсу болжамы</string>
+    <string name="calc_portfolio">Портфель құны</string>
+    <string name="calc_tip">Кеңес: тұрақты жарналар жинақтау әдетін қалыптастыруға көмектеседі.</string>
+    <string name="calc_disclaimer">Тек білім беру мақсатында</string>
+    <string name="calc_error_input">Оң жарнаны, 0–100% аралығындағы пайызды және 1–100 жыл мерзімін енгізіңіз.</string>
+    <string name="calc_error_range">Нәтиже қолдауға болатын сандық диапазоннан тыс.</string>
+
+    <!-- Investment reminder -->
+    <string name="reminder_title">Жарна туралы еске салу</string>
+    <string name="reminder_intro">Таймер қойыңыз, біз инвестициялық жарна жасауды еске саламыз.</string>
+    <string name="reminder_minutes">Еске салу (минуттан кейін)</string>
+    <string name="reminder_start">Еске салуды қосу</string>
+    <string name="reminder_stop">Болдырмау</string>
+    <string name="reminder_done">Еске салу жіберілді!</string>
+    <string name="reminder_error_minutes">0,1-ден 1440 минутқа дейінгі уақытты енгізіңіз.</string>
+    <string name="reminder_error_permission">Хабарландырулар бұғатталған. Еске салу алу үшін оларды баптауларда рұқсат етіңіз.</string>
+    <string name="reminder_error_failed">Хабарландыруды көрсету мүмкін болмады. Қайталап көріңіз.</string>
+    <string name="reminder_open_settings">Баптауларды ашу</string>
+    <string name="reminder_channel_name">Инвестиция туралы еске салулар</string>
+    <string name="reminder_notification_title">Инвестиция уақыты</string>
+    <string name="reminder_notification_text">Портфельге айлық жарнаны ұмытпаңыз.</string>
+
+    <!-- SIS7: Firestore -->
+    <string name="edit_title">Операцияны өзгерту</string>
+    <string name="delete">Жою</string>
+    <string name="delete_confirm_title">Операцияны жою керек пе?</string>
+    <string name="delete_confirm_text">Ол барлық құрылғыларыңыздан жойылады.</string>
+    <string name="error_save_transaction">Өзгерістерді сақтау мүмкін болмады. Байланысты тексеріңіз.</string>
+</resources>

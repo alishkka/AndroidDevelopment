@@ -1,0 +1,99 @@
+<resources>
+    <string name="app_name">CapitalLog</string>
+
+    <!-- Home -->
+    <string name="welcome">Добро пожаловать</string>
+    <string name="welcome_brand">FinTracker!</string>
+    <string name="available_balance">Доступный баланс</string>
+    <string name="recent_income">Недавние доходы</string>
+    <string name="recent_expenses">Недавние расходы</string>
+    <string name="tile_add">Добавить</string>
+    <string name="tile_open">Открыть</string>
+    <string name="tile_expense">Расход</string>
+    <string name="tile_income">Доход</string>
+    <string name="tile_invest">Инвест</string>
+    <string name="report_title">Отчёт по расходам</string>
+    <string name="report_empty">Расходов пока нет</string>
+    <string name="section_transactions">Операции</string>
+    <string name="items_count">Операций: %1$d</string>
+    <string name="search_label">Поиск операций</string>
+    <string name="loading_transactions">Загрузка операций…</string>
+    <string name="error_load_transactions">Не удалось загрузить операции.</string>
+    <string name="retry">Повторить</string>
+    <string name="debug_test_error">Тест ошибки загрузки</string>
+    <string name="empty_title">Операций пока нет</string>
+    <string name="empty_hint">Добавьте первую запись, чтобы начать учёт.</string>
+    <string name="language_label">Язык</string>
+    <string name="theme_to_light">Включить светлую тему</string>
+    <string name="theme_to_dark">Включить тёмную тему</string>
+    <string name="back">Назад</string>
+    <string name="cd_wallet_for">Значок кошелька: %1$s</string>
+    <string name="cd_empty_wallet">Пустой кошелёк</string>
+
+    <!-- Categories -->
+    <string name="category_all">Все</string>
+    <string name="category_food">Еда</string>
+    <string name="category_transport">Транспорт</string>
+    <string name="category_study">Учёба</string>
+    <string name="category_housing">Жильё</string>
+    <string name="category_income">Доход</string>
+    <string name="category_other">Другое</string>
+
+    <!-- Details -->
+    <string name="detail_title">Детали операции</string>
+    <string name="detail_loading">Загрузка операции…</string>
+    <string name="detail_not_found">Операция не найдена</string>
+    <string name="detail_back">К списку операций</string>
+    <string name="detail_info">Информация</string>
+    <string name="label_category">Категория</string>
+    <string name="label_date">Дата</string>
+    <string name="label_note">Заметка</string>
+    <string name="edit">Изменить</string>
+    <string name="done">Готово</string>
+
+    <!-- Add transaction -->
+    <string name="add_title">Новая операция</string>
+    <string name="type_income">Доход</string>
+    <string name="type_expense">Расход</string>
+    <string name="label_amount">Сумма</string>
+    <string name="save_transaction">Сохранить операцию</string>
+    <string name="add_hint">Операции сохраняются в вашем аккаунте и синхронизируются между устройствами.</string>
+    <string name="new_transaction">Новая операция</string>
+
+    <!-- Investment calculator -->
+    <string name="calc_title">Инвестиционный калькулятор</string>
+    <string name="calc_intro">Узнайте, как регулярные ежемесячные вложения могут расти со временем.</string>
+    <string name="calc_monthly">Ежемесячный взнос</string>
+    <string name="calc_interest">Процент</string>
+    <string name="calc_years">Лет</string>
+    <string name="calc_button">Рассчитать</string>
+    <string name="calc_future">БУДУЩАЯ СУММА</string>
+    <string name="calc_projected">Прогноз роста</string>
+    <string name="calc_portfolio">Стоимость портфеля</string>
+    <string name="calc_tip">Совет: регулярные взносы помогают выработать привычку копить.</string>
+    <string name="calc_disclaimer">Только в образовательных целях</string>
+    <string name="calc_error_input">Введите положительный взнос, процент от 0 до 100 и срок от 1 до 100 лет.</string>
+    <string name="calc_error_range">Результат выходит за допустимый числовой диапазон.</string>
+
+    <!-- Investment reminder -->
+    <string name="reminder_title">Напоминание о взносе</string>
+    <string name="reminder_intro">Поставьте таймер, и мы напомним сделать инвестиционный взнос.</string>
+    <string name="reminder_minutes">Напомнить через (минут)</string>
+    <string name="reminder_start">Запустить напоминание</string>
+    <string name="reminder_stop">Отменить</string>
+    <string name="reminder_done">Напоминание отправлено!</string>
+    <string name="reminder_error_minutes">Введите время от 0,1 до 1440 минут.</string>
+    <string name="reminder_error_permission">Уведомления запрещены. Разрешите их в настройках, чтобы получать напоминания.</string>
+    <string name="reminder_error_failed">Не удалось показать уведомление. Попробуйте ещё раз.</string>
+    <string name="reminder_open_settings">Открыть настройки</string>
+    <string name="reminder_channel_name">Напоминания об инвестициях</string>
+    <string name="reminder_notification_title">Пора инвестировать</string>
+    <string name="reminder_notification_text">Не забудьте сделать ежемесячный взнос в портфель.</string>
+
+    <!-- SIS7: Firestore -->
+    <string name="edit_title">Изменить операцию</string>
+    <string name="delete">Удалить</string>
+    <string name="delete_confirm_title">Удалить операцию?</string>
+    <string name="delete_confirm_text">Она исчезнет на всех ваших устройствах.</string>
+    <string name="error_save_transaction">Не удалось сохранить изменения. Проверьте подключение.</string>
+</resources>
