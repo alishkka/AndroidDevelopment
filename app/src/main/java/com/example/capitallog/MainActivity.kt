@@ -1,6 +1,5 @@
 package com.example.capitallog
 
-import android.content.Context
 import android.graphics.Color
 import android.os.Bundle
 import android.util.Log
@@ -13,13 +12,13 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
-import com.example.capitallog.presentation.localization.AppLanguage
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.capitallog.presentation.localization.ProvideAppLanguage
 import com.example.capitallog.presentation.navigation.FinTrackerApp
+import com.example.capitallog.presentation.settings.SettingsUiState
+import com.example.capitallog.presentation.settings.SettingsViewModel
 import com.example.capitallog.presentation.theme.CapitalLogTheme
+import org.koin.androidx.compose.koinViewModel
 
 class MainActivity : ComponentActivity() {
 
@@ -28,66 +27,45 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         Log.d("MainActivity", "onCreate")
 
-        val preferences = getSharedPreferences("settings", Context.MODE_PRIVATE)
-
         setContent {
-            // Выбранный язык переживает поворот экрана и перезапуск приложения.
-            var languageCode by rememberSaveable {
-                mutableStateOf(
-                    preferences.getString("language", null) ?: AppLanguage.default().code,
-                )
-            }
-            val language = AppLanguage.fromCode(languageCode)
+            // Тема и язык хранятся в DataStore; Activity только показывает их.
+            val settingsViewModel: SettingsViewModel = koinViewModel()
+            val settings by settingsViewModel.uiState.collectAsStateWithLifecycle()
+            // Пока DataStore читает файл, видна заставка окна — без мигания чужой темы.
+            val ready = settings as? SettingsUiState.Ready ?: return@setContent
 
-            // Тема: первый запуск повторяет системную, дальше выбор сохраняется.
-            val systemDark = isSystemInDarkTheme()
-            var isDark by rememberSaveable {
-                mutableStateOf(
-                    if (preferences.contains("dark_theme")) {
-                        preferences.getBoolean("dark_theme", true)
-                    } else {
-                        systemDark
-                    },
-                )
-            }
+            val isDark = ready.darkTheme ?: isSystemInDarkTheme()
 
             // Значки системных панелей должны контрастировать с выбранной темой.
             DisposableEffect(isDark) {
                 enableEdgeToEdge(
-                    statusBarStyle = if (isDark) {
-                        SystemBarStyle.dark(Color.TRANSPARENT)
-                    } else {
-                        SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
-                    },
-                    navigationBarStyle = if (isDark) {
-                        SystemBarStyle.dark(Color.TRANSPARENT)
-                    } else {
-                        SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
-                    },
+                    statusBarStyle = systemBarStyle(isDark),
+                    navigationBarStyle = systemBarStyle(isDark),
                 )
                 onDispose {}
             }
 
             CompositionLocalProvider(LocalActivityResultRegistryOwner provides this@MainActivity) {
-                ProvideAppLanguage(language) {
+                ProvideAppLanguage(ready.language) {
                     CapitalLogTheme(darkTheme = isDark) {
                         FinTrackerApp(
                             isDarkTheme = isDark,
-                            onThemeToggle = {
-                                isDark = !isDark
-                                preferences.edit().putBoolean("dark_theme", isDark).apply()
-                            },
-                            language = language,
-                            onLanguageChange = { selected ->
-                                languageCode = selected.code
-                                preferences.edit().putString("language", selected.code).apply()
-                            },
+                            onThemeToggle = { settingsViewModel.onThemeToggle(isCurrentlyDark = isDark) },
+                            language = ready.language,
+                            onLanguageChange = settingsViewModel::onLanguageChange,
                         )
                     }
                 }
             }
         }
     }
+
+    private fun systemBarStyle(isDark: Boolean): SystemBarStyle =
+        if (isDark) {
+            SystemBarStyle.dark(Color.TRANSPARENT)
+        } else {
+            SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+        }
 
     override fun onStart() {
         super.onStart()
