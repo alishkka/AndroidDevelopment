@@ -4,7 +4,8 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.capitallog.domain.repository.AuthRepository
-import com.google.firebase.FirebaseException
+import com.example.capitallog.domain.model.AuthError
+import com.example.capitallog.domain.model.AuthException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -16,7 +17,8 @@ data class AuthUiState(
     val email: String = "",
     val password: String = "",
     val isLoading: Boolean = false,
-    val error: String? = null,
+    // Текст ошибки экран берёт из strings.xml по типу ошибки.
+    val error: AuthError? = null,
     // true сразу после успешного входа/регистрации — экран уходит на главный.
     val isSignedIn: Boolean = false,
 )
@@ -44,7 +46,7 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
         val email = _state.value.email.trim()
         val password = _state.value.password
         if (email.isBlank() || password.isBlank()) {
-            _state.update { it.copy(error = "Enter your email and password.") }
+            _state.update { it.copy(error = AuthError.EmptyFields) }
             return
         }
         viewModelScope.launch {
@@ -54,10 +56,12 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
                 _state.update { it.copy(isLoading = false, isSignedIn = true, password = "") }
                 // SIS7 Step 6: сразу после входа сохраняем FCM-токен в users/{uid}.
                 saveMessagingToken()
-            } catch (e: FirebaseException) {
-                _state.update { it.copy(isLoading = false, error = e.toUserMessage()) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: AuthException) {
+                _state.update { it.copy(isLoading = false, error = e.error) }
             } catch (e: Exception) {
-                _state.update { it.copy(isLoading = false, error = e.toUserMessage()) }
+                _state.update { it.copy(isLoading = false, error = AuthError.Unknown) }
             }
         }
     }

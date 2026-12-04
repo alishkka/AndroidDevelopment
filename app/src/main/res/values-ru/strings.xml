@@ -115,4 +115,10 @@
     <string name="auth_create_account">Создать аккаунт</string>
     <string name="sign_out">Выйти</string>
     <string name="amount_error">Введите сумму больше 0.</string>
+    <string name="auth_error_empty">Введите email и пароль.</string>
+    <string name="auth_error_weak_password">Пароль должен быть не короче 6 символов.</string>
+    <string name="auth_error_invalid">Неверный email или пароль.</string>
+    <string name="auth_error_email_taken">На этот email уже есть аккаунт.</string>
+    <string name="auth_error_network">Нет подключения. Попробуйте ещё раз.</string>
+    <string name="auth_error_unknown">Что-то пошло не так. Попробуйте ещё раз.</string>
 </resources>

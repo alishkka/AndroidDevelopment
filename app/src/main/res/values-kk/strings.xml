@@ -115,4 +115,10 @@
     <string name="auth_create_account">Аккаунт құру</string>
     <string name="sign_out">Шығу</string>
     <string name="amount_error">0-ден үлкен соманы енгізіңіз.</string>
+    <string name="auth_error_empty">Email мен құпиясөзді енгізіңіз.</string>
+    <string name="auth_error_weak_password">Кемінде 6 таңба қолданыңыз.</string>
+    <string name="auth_error_invalid">Email немесе құпиясөз қате.</string>
+    <string name="auth_error_email_taken">Бұл email-ге аккаунт бұрыннан бар.</string>
+    <string name="auth_error_network">Байланыс жоқ. Қайталап көріңіз.</string>
+    <string name="auth_error_unknown">Бірдеңе дұрыс болмады. Қайталап көріңіз.</string>
 </resources>

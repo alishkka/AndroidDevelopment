@@ -31,7 +31,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.capitallog.R
-import com.example.capitallog.data.repository.transactionCategories
+import com.example.capitallog.domain.model.transactionCategories
 import com.example.capitallog.domain.analytics.AnalyticsScreens
 import com.example.capitallog.domain.analytics.AnalyticsTracker
 import com.example.capitallog.domain.model.Transaction

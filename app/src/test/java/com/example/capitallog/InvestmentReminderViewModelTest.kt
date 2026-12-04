@@ -1,6 +1,6 @@
 package com.example.capitallog
 
-import com.example.capitallog.data.notification.ReminderNotifier
+import com.example.capitallog.domain.notification.ReminderNotifier
 import com.example.capitallog.presentation.screens.InvestmentReminderViewModel
 import com.example.capitallog.presentation.screens.ReminderError
 import org.junit.Assert.assertEquals

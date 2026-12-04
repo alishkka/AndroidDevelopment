@@ -1,4 +1,6 @@
-package com.example.capitallog.data.repository
+package com.example.capitallog.presentation.preview
+
+// Демо-данные только для @Preview в Android Studio. В приложении данные идут из Firestore.
 
 import com.example.capitallog.domain.model.Transaction
 import com.example.capitallog.domain.model.TransactionType
@@ -15,5 +17,3 @@ val sampleTransactions = listOf(
     Transaction("TXN-240921-013", "Noodle bar lunch", "Food", 8.70, "Sep 21, 2026", "Lunch with classmates.", TransactionType.Expense),
     Transaction("TXN-240920-008", "Music student plan", "Other", 4.99, "Sep 20, 2026", "Monthly music subscription.", TransactionType.Expense),
 )
-
-val transactionCategories = listOf("All", "Food", "Transport", "Study", "Housing")

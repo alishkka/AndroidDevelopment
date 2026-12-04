@@ -2,7 +2,7 @@ package com.example.capitallog.di
 
 import com.example.capitallog.data.analytics.FirebaseAnalyticsTracker
 import com.example.capitallog.data.notification.AndroidReminderNotifier
-import com.example.capitallog.data.notification.ReminderNotifier
+import com.example.capitallog.domain.notification.ReminderNotifier
 import com.example.capitallog.data.repository.AuthRepositoryImpl
 import com.example.capitallog.data.repository.ExchangeRateRepositoryImpl
 import com.example.capitallog.data.repository.SettingsRepositoryImpl
