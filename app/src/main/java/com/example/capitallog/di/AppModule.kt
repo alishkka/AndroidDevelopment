@@ -5,16 +5,19 @@ import com.example.capitallog.data.notification.AndroidReminderNotifier
 import com.example.capitallog.data.notification.ReminderNotifier
 import com.example.capitallog.data.repository.AuthRepositoryImpl
 import com.example.capitallog.data.repository.ExchangeRateRepositoryImpl
+import com.example.capitallog.data.repository.SettingsRepositoryImpl
 import com.example.capitallog.data.repository.TransactionRepositoryImpl
 import com.example.capitallog.domain.analytics.AnalyticsTracker
 import com.example.capitallog.domain.repository.AuthRepository
 import com.example.capitallog.domain.repository.ExchangeRateRepository
+import com.example.capitallog.domain.repository.SettingsRepository
 import com.example.capitallog.domain.repository.TransactionRepository
 import com.example.capitallog.domain.usecase.ObserveExchangeRatesUseCase
 import com.example.capitallog.domain.usecase.RefreshExchangeRatesUseCase
 import com.example.capitallog.presentation.auth.AuthViewModel
 import com.example.capitallog.presentation.rates.ExchangeRatesViewModel
 import com.example.capitallog.presentation.screens.AddTransactionViewModel
+import com.example.capitallog.presentation.settings.SettingsViewModel
 import com.example.capitallog.presentation.screens.InvestmentCalculatorViewModel
 import com.example.capitallog.presentation.screens.InvestmentReminderViewModel
 import com.example.capitallog.presentation.screens.TransactionsViewModel
@@ -32,6 +35,7 @@ val appModule = module {
     single<AuthRepository> { AuthRepositoryImpl(get(), get(), get()) }
     // FirebaseAnalytics
     single<AnalyticsTracker> { FirebaseAnalyticsTracker(get()) }
+    single<SettingsRepository> { SettingsRepositoryImpl(get()) }
     single<ReminderNotifier> { AndroidReminderNotifier(androidContext()) }
 
     // Use cases
@@ -45,4 +49,5 @@ val appModule = module {
     viewModel { InvestmentReminderViewModel(get()) }
     viewModel { AuthViewModel(get()) }
     viewModel { ExchangeRatesViewModel(get(), get()) }
+    viewModel { SettingsViewModel(get()) }
 }
