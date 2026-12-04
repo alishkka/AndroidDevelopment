@@ -209,7 +209,7 @@ fun TransactionsScreen(
                     contentPadding = PaddingValues(horizontal = Spacing.medium),
                     horizontalArrangement = Arrangement.spacedBy(Spacing.small),
                 ) {
-                    items(transactionCategories) { category ->
+                    items(transactionCategories, key = { it }) { category ->
                         CategoryChip(
                             label = categoryLabel(category),
                             selected = uiState.selectedCategory == category,
@@ -333,7 +333,7 @@ private fun HomeHeader(
                 ) {
                     ThemeToggle(isDark = isDarkTheme, onToggle = onThemeToggle)
                     androidx.compose.material3.TextButton(onClick = onSignOut) {
-                        Text("Sign out", color = GradientInk)
+                        Text(stringResource(R.string.sign_out), color = GradientInk)
                     }
                 }
             }

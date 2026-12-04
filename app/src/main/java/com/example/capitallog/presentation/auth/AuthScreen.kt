@@ -26,6 +26,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import com.example.capitallog.R
 import androidx.core.content.ContextCompat
 import com.example.capitallog.domain.analytics.AnalyticsScreens
 import com.example.capitallog.domain.analytics.AnalyticsTracker
@@ -86,11 +88,11 @@ fun LoginScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text("CapitalLog", style = MaterialTheme.typography.headlineMedium)
+            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium)
             OutlinedTextField(
                 value = state.email,
                 onValueChange = onEmailChange,
-                label = { Text("Email") },
+                label = { Text(stringResource(R.string.auth_email)) },
                 singleLine = true,
                 enabled = !state.isLoading,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
@@ -99,7 +101,7 @@ fun LoginScreen(
             OutlinedTextField(
                 value = state.password,
                 onValueChange = onPasswordChange,
-                label = { Text("Password") },
+                label = { Text(stringResource(R.string.auth_password)) },
                 singleLine = true,
                 enabled = !state.isLoading,
                 visualTransformation = PasswordVisualTransformation(),
@@ -115,12 +117,12 @@ fun LoginScreen(
                 onClick = onSignIn,
                 enabled = !state.isLoading,
                 modifier = Modifier.fillMaxWidth(),
-            ) { Text("Sign in") }
+            ) { Text(stringResource(R.string.auth_sign_in)) }
             OutlinedButton(
                 onClick = onCreateAccount,
                 enabled = !state.isLoading,
                 modifier = Modifier.fillMaxWidth(),
-            ) { Text("Create account") }
+            ) { Text(stringResource(R.string.auth_create_account)) }
         }
     }
 }
