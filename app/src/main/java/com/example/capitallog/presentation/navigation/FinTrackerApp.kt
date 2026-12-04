@@ -1,5 +1,9 @@
 package com.example.capitallog.presentation.navigation
 
+import androidx.compose.animation.AnimatedContentTransitionScope.SlideDirection
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.runtime.Composable
 import com.example.capitallog.presentation.auth.LoginRoute
 import com.example.capitallog.presentation.auth.AuthViewModel
@@ -19,6 +23,8 @@ import com.example.capitallog.presentation.screens.TransactionDetailRoute
 import com.example.capitallog.presentation.screens.TransactionsRoute
 import com.example.capitallog.presentation.screens.TransactionsViewModel
 import org.koin.androidx.compose.koinViewModel
+
+private const val TRANSITION_MS = 300
 
 // Названия маршрутов между экранами.
 private object Routes {
@@ -66,6 +72,11 @@ fun FinTrackerApp(
         navController = navController,
         // Firebase хранит сессию: вошедший пользователь сразу попадает на главный экран.
         startDestination = if (authViewModel.isSignedIn) Routes.Transactions else Routes.Login,
+        // Переходы между экранами: новый экран въезжает справа, назад — обратно.
+        enterTransition = { slideIntoContainer(SlideDirection.Start, tween(TRANSITION_MS)) + fadeIn(tween(TRANSITION_MS)) },
+        exitTransition = { fadeOut(tween(TRANSITION_MS)) },
+        popEnterTransition = { fadeIn(tween(TRANSITION_MS)) },
+        popExitTransition = { slideOutOfContainer(SlideDirection.End, tween(TRANSITION_MS)) + fadeOut(tween(TRANSITION_MS)) },
     ) {
         composable(Routes.Login) {
             LoginRoute(

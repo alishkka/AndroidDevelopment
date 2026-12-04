@@ -1,5 +1,8 @@
 package com.example.capitallog.presentation.screens
 
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,6 +33,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -293,7 +297,8 @@ fun TransactionsScreen(
                     TransactionCard(
                         transaction = transaction,
                         onClick = { onTransactionClick(transaction.id) },
-                        modifier = Modifier.sidePadding(),
+                        // animateItem: карточки плавно появляются, исчезают и сдвигаются.
+                        modifier = Modifier.animateItem().sidePadding(),
                     )
                 }
             }
@@ -393,7 +398,8 @@ private fun AmountRow(label: String, value: String, valueColor: androidx.compose
 // Отчёт: столбцы по категориям расходов и легенда под ними.
 @Composable
 private fun SpendingReport(shares: List<CategoryShare>, modifier: Modifier = Modifier) {
-    Panel(modifier) {
+    // animateContentSize: панель плавно меняет высоту, когда появляются первые расходы.
+    Panel(modifier.animateContentSize()) {
         Text(
             text = stringResource(R.string.report_title),
             style = MaterialTheme.typography.titleMedium,
@@ -410,6 +416,12 @@ private fun SpendingReport(shares: List<CategoryShare>, modifier: Modifier = Mod
                 horizontalArrangement = Arrangement.spacedBy(Spacing.small),
             ) {
                 shares.forEachIndexed { index, share ->
+                    // Столбец плавно растёт до новой доли после добавления или удаления операции.
+                    val barHeight by animateFloatAsState(
+                        targetValue = share.fraction.coerceIn(0.05f, 1f),
+                        animationSpec = tween(durationMillis = 600),
+                        label = "reportBar",
+                    )
                     Column(
                         modifier = Modifier
                             .weight(1f)
@@ -430,7 +442,7 @@ private fun SpendingReport(shares: List<CategoryShare>, modifier: Modifier = Mod
                             Box(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .fillMaxHeight(share.fraction.coerceIn(0.05f, 1f))
+                                    .fillMaxHeight(barHeight)
                                     .clip(RoundedCornerShape(16.dp))
                                     .background(ReportColors[index % ReportColors.size]),
                             )
