@@ -72,7 +72,7 @@
     <string name="calc_portfolio">Портфель құны</string>
     <string name="calc_tip">Кеңес: тұрақты жарналар жинақтау әдетін қалыптастыруға көмектеседі.</string>
     <string name="calc_disclaimer">Тек білім беру мақсатында</string>
-    <string name="calc_error_input">Оң жарнаны, 0–100% аралығындағы пайызды және 1–100 жыл мерзімін енгізіңіз.</string>
+    <string name="calc_error_input" formatted="false">Оң жарнаны, 0–100% аралығындағы пайызды және 1–100 жыл мерзімін енгізіңіз.</string>
     <string name="calc_error_range">Нәтиже қолдауға болатын сандық диапазоннан тыс.</string>
 
     <!-- Investment reminder -->

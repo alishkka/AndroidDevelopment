@@ -28,8 +28,10 @@ enum class AppLanguage(val code: String, val label: String) {
 @Composable
 fun ProvideAppLanguage(language: AppLanguage, content: @Composable () -> Unit) {
     val baseContext = LocalContext.current
-    val localizedContext = remember(language, baseContext) {
-        val configuration = Configuration(baseContext.resources.configuration)
+    // Конфигурацию берём из LocalConfiguration: так Compose узнаёт о её изменениях (поворот и т.п.).
+    val baseConfiguration = LocalConfiguration.current
+    val localizedContext = remember(language, baseContext, baseConfiguration) {
+        val configuration = Configuration(baseConfiguration)
         configuration.setLocale(Locale(language.code))
         baseContext.createConfigurationContext(configuration)
     }
