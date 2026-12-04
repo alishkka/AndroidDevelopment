@@ -72,7 +72,7 @@
     <string name="calc_portfolio">Стоимость портфеля</string>
     <string name="calc_tip">Совет: регулярные взносы помогают выработать привычку копить.</string>
     <string name="calc_disclaimer">Только в образовательных целях</string>
-    <string name="calc_error_input">Введите положительный взнос, процент от 0 до 100 и срок от 1 до 100 лет.</string>
+    <string name="calc_error_input" formatted="false">Введите положительный взнос, процент от 0 до 100 и срок от 1 до 100 лет.</string>
     <string name="calc_error_range">Результат выходит за допустимый числовой диапазон.</string>
 
     <!-- Investment reminder -->

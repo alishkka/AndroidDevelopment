@@ -35,6 +35,12 @@ android {
     buildFeatures {
         compose = true
     }
+    // Язык меняется прямо в приложении, поэтому все переводы должны быть в каждом APK.
+    bundle {
+        language {
+            enableSplit = false
+        }
+    }
     // android.util.Log в обычных JVM-тестах возвращает 0 вместо исключения.
     testOptions {
         unitTests.isReturnDefaultValues = true

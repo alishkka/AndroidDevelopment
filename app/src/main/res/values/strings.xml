@@ -72,7 +72,7 @@
     <string name="calc_portfolio">Portfolio value</string>
     <string name="calc_tip">Tip: Regular deposits can help build a savings habit.</string>
     <string name="calc_disclaimer">For educational purposes only</string>
-    <string name="calc_error_input">Enter a positive deposit, interest 0–100%, and years 1–100.</string>
+    <string name="calc_error_input" formatted="false">Enter a positive deposit, interest 0–100%, and years 1–100.</string>
     <string name="calc_error_range">The result is outside the supported numeric range.</string>
 
     <!-- Investment reminder -->
