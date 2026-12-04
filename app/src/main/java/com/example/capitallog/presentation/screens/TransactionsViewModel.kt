@@ -76,14 +76,6 @@ class TransactionsViewModel(
                 initialValue = TransactionsUiState(),
             )
 
-    fun observeTransaction(id: String?) = uiState.map { state ->
-        TransactionDetailUiState(
-            transaction = state.allTransactions.find { it.id == id },
-            isLoading = state.isLoading,
-            hasError = state.hasError,
-        )
-    }
-
     fun onSearchChange(query: String) = filters.update { it.copy(searchQuery = query) }
 
     fun onCategorySelected(category: String) = filters.update { it.copy(selectedCategory = category) }

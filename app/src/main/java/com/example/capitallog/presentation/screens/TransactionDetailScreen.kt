@@ -29,7 +29,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -47,7 +46,9 @@ import com.example.capitallog.presentation.preview.sampleTransactions
 import com.example.capitallog.domain.analytics.AnalyticsScreens
 import com.example.capitallog.domain.analytics.AnalyticsTracker
 import com.example.capitallog.domain.model.Transaction
+import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
+import org.koin.core.parameter.parametersOf
 import com.example.capitallog.presentation.components.FinTopBar
 import com.example.capitallog.presentation.components.Panel
 import com.example.capitallog.presentation.components.SectionHeader
@@ -57,30 +58,20 @@ import com.example.capitallog.presentation.components.formattedAmount
 import com.example.capitallog.presentation.theme.CapitalLogTheme
 import com.example.capitallog.presentation.theme.Spacing
 
-data class TransactionDetailUiState(
-    val transaction: Transaction? = null,
-    val isLoading: Boolean = false,
-    val hasError: Boolean = false,
-)
-
+// Удаление идёт через TransactionsViewModel (onDelete): её scope живёт дольше экрана,
+// поэтому запись в Firestore не отменится, когда мы сразу уйдём назад.
 @Composable
 fun TransactionDetailRoute(
-    viewModel: TransactionsViewModel,
-    transactionId: String?,
+    transactionId: String,
     onBack: () -> Unit,
     onEdit: (Transaction) -> Unit,
     onDelete: (Transaction) -> Unit,
+    viewModel: TransactionDetailViewModel = koinViewModel(parameters = { parametersOf(transactionId) }),
 ) {
     val analytics: AnalyticsTracker = koinInject()
     LaunchedEffect(Unit) { analytics.logScreenView(AnalyticsScreens.TransactionDetail) }
 
-    // remember хранит подписку, а не данные приложения.
-    val detailFlow = remember(viewModel, transactionId) {
-        viewModel.observeTransaction(transactionId)
-    }
-    val state by detailFlow.collectAsStateWithLifecycle(
-        initialValue = TransactionDetailUiState(isLoading = true),
-    )
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
     TransactionDetailScreen(state, onBack, onEdit, onDelete)
 }
 

@@ -14,6 +14,7 @@ import com.example.capitallog.domain.repository.SettingsRepository
 import com.example.capitallog.domain.repository.TransactionRepository
 import com.example.capitallog.domain.usecase.AddTransactionUseCase
 import com.example.capitallog.domain.usecase.DeleteTransactionUseCase
+import com.example.capitallog.domain.usecase.GetTransactionUseCase
 import com.example.capitallog.domain.usecase.ObserveExchangeRatesUseCase
 import com.example.capitallog.domain.usecase.ObserveTransactionsUseCase
 import com.example.capitallog.domain.usecase.SummarizeTransactionsUseCase
@@ -24,6 +25,7 @@ import com.example.capitallog.presentation.rates.ExchangeRatesViewModel
 import com.example.capitallog.presentation.screens.AddTransactionViewModel
 import com.example.capitallog.presentation.settings.SettingsViewModel
 import com.example.capitallog.presentation.screens.InvestmentCalculatorViewModel
+import com.example.capitallog.presentation.screens.TransactionDetailViewModel
 import com.example.capitallog.presentation.screens.InvestmentReminderViewModel
 import com.example.capitallog.presentation.screens.TransactionsViewModel
 import org.koin.android.ext.koin.androidContext
@@ -50,11 +52,15 @@ val appModule = module {
     factory { AddTransactionUseCase(get()) }
     factory { UpdateTransactionUseCase(get()) }
     factory { DeleteTransactionUseCase(get()) }
+    factory { GetTransactionUseCase(get()) }
     factory { SummarizeTransactionsUseCase() }
 
     // ViewModels
     viewModel { TransactionsViewModel(get(), get(), get(), get(), get(), get()) }
-    viewModel { AddTransactionViewModel() }
+    viewModel { params ->
+        AddTransactionViewModel(initialType = params.get(), editingId = params.getOrNull(), getTransaction = get())
+    }
+    viewModel { params -> TransactionDetailViewModel(transactionId = params.get(), getTransaction = get()) }
     viewModel { InvestmentCalculatorViewModel() }
     viewModel { InvestmentReminderViewModel(get()) }
     viewModel { AuthViewModel(get()) }
