@@ -12,7 +12,12 @@ import com.example.capitallog.domain.repository.AuthRepository
 import com.example.capitallog.domain.repository.ExchangeRateRepository
 import com.example.capitallog.domain.repository.SettingsRepository
 import com.example.capitallog.domain.repository.TransactionRepository
+import com.example.capitallog.domain.usecase.AddTransactionUseCase
+import com.example.capitallog.domain.usecase.DeleteTransactionUseCase
 import com.example.capitallog.domain.usecase.ObserveExchangeRatesUseCase
+import com.example.capitallog.domain.usecase.ObserveTransactionsUseCase
+import com.example.capitallog.domain.usecase.SummarizeTransactionsUseCase
+import com.example.capitallog.domain.usecase.UpdateTransactionUseCase
 import com.example.capitallog.domain.usecase.RefreshExchangeRatesUseCase
 import com.example.capitallog.presentation.auth.AuthViewModel
 import com.example.capitallog.presentation.rates.ExchangeRatesViewModel
@@ -41,9 +46,14 @@ val appModule = module {
     // Use cases
     factory { ObserveExchangeRatesUseCase(get()) }
     factory { RefreshExchangeRatesUseCase(get()) }
+    factory { ObserveTransactionsUseCase(get()) }
+    factory { AddTransactionUseCase(get()) }
+    factory { UpdateTransactionUseCase(get()) }
+    factory { DeleteTransactionUseCase(get()) }
+    factory { SummarizeTransactionsUseCase() }
 
     // ViewModels
-    viewModel { TransactionsViewModel(get(), get()) }
+    viewModel { TransactionsViewModel(get(), get(), get(), get(), get(), get()) }
     viewModel { AddTransactionViewModel() }
     viewModel { InvestmentCalculatorViewModel() }
     viewModel { InvestmentReminderViewModel(get()) }

@@ -4,6 +4,11 @@ import com.example.capitallog.domain.analytics.AnalyticsTracker
 import com.example.capitallog.domain.model.Transaction
 import com.example.capitallog.domain.model.TransactionType
 import com.example.capitallog.domain.repository.TransactionRepository
+import com.example.capitallog.domain.usecase.AddTransactionUseCase
+import com.example.capitallog.domain.usecase.DeleteTransactionUseCase
+import com.example.capitallog.domain.usecase.ObserveTransactionsUseCase
+import com.example.capitallog.domain.usecase.SummarizeTransactionsUseCase
+import com.example.capitallog.domain.usecase.UpdateTransactionUseCase
 import com.example.capitallog.presentation.screens.TransactionsViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -53,13 +58,32 @@ class TransactionsViewModelTest {
     private fun tx(title: String, amount: Double, type: TransactionType) =
         Transaction("", title, "Food", amount, "2026-11-30", "", type)
 
+    private fun viewModel(repo: TransactionRepository, analytics: AnalyticsTracker) = TransactionsViewModel(
+        ObserveTransactionsUseCase(repo),
+        AddTransactionUseCase(repo),
+        UpdateTransactionUseCase(repo),
+        DeleteTransactionUseCase(repo),
+        SummarizeTransactionsUseCase(),
+        analytics,
+    )
+
+    @Test fun invalidTransactionIsRejectedAndShownAsError() = runTest {
+        val repo = FakeRepository()
+        val vm = viewModel(repo, FakeAnalytics())
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+
+        vm.onAddTransaction(tx("Broken", -5.0, TransactionType.Expense))
+        assertTrue(repo.items.value.isEmpty())
+        assertTrue(vm.uiState.value.actionFailed)
+    }
+
     @Before fun setUp() = Dispatchers.setMain(UnconfinedTestDispatcher())
     @After fun tearDown() = Dispatchers.resetMain()
 
     @Test fun liveUpdatesAddUpdateDeleteAndLogEvents() = runTest {
         val repo = FakeRepository()
         val analytics = FakeAnalytics()
-        val vm = TransactionsViewModel(repo, analytics)
+        val vm = viewModel(repo, analytics)
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
 
         vm.onAddTransaction(tx("Salary", 100.0, TransactionType.Income))
@@ -81,7 +105,7 @@ class TransactionsViewModelTest {
 
     @Test fun errorInFlowIsCaughtAndShown() = runTest {
         val repo = FakeRepository().apply { fail = true }
-        val vm = TransactionsViewModel(repo, FakeAnalytics())
+        val vm = viewModel(repo, FakeAnalytics())
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
         assertTrue(vm.uiState.value.hasError)
         assertFalse(vm.uiState.value.isLoading)

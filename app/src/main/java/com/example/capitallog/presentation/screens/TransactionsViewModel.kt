@@ -5,8 +5,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.capitallog.domain.analytics.AnalyticsTracker
 import com.example.capitallog.domain.model.Transaction
-import com.example.capitallog.domain.model.TransactionType
-import com.example.capitallog.domain.repository.TransactionRepository
+import com.example.capitallog.domain.usecase.AddTransactionUseCase
+import com.example.capitallog.domain.usecase.DeleteTransactionUseCase
+import com.example.capitallog.domain.usecase.ObserveTransactionsUseCase
+import com.example.capitallog.domain.usecase.SummarizeTransactionsUseCase
+import com.example.capitallog.domain.usecase.UpdateTransactionUseCase
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -37,7 +40,11 @@ private data class Filters(
 //Presentation
 @OptIn(ExperimentalCoroutinesApi::class)
 class TransactionsViewModel(
-    private val repository: TransactionRepository,
+    private val observeTransactions: ObserveTransactionsUseCase,
+    private val addTransaction: AddTransactionUseCase,
+    private val updateTransaction: UpdateTransactionUseCase,
+    private val deleteTransaction: DeleteTransactionUseCase,
+    private val summarizeTransactions: SummarizeTransactionsUseCase,
     private val analytics: AnalyticsTracker,
 ) : ViewModel() {
 
@@ -49,7 +56,7 @@ class TransactionsViewModel(
 
     // SIS7 Step 4: живой поток из snapshots() → Loading / Success / Error.
     private val loadState: Flow<LoadState> = retryTrigger.flatMapLatest {
-        repository.observeTransactions()
+        observeTransactions()
             .map<List<Transaction>, LoadState> { LoadState.Success(it) }
             .onStart { emit(LoadState.Loading) }
             // Ошибка в потоке не роняет приложение — показываем её на экране.
@@ -88,17 +95,17 @@ class TransactionsViewModel(
 
     // Список обновлять не нужно: Firestore сам пришлёт новый снимок.
     fun onAddTransaction(transaction: Transaction) = runAction {
-        repository.addTransaction(transaction)
+        addTransaction(transaction)
         analytics.logTransactionAdded(transaction.type)
     }
 
     fun onUpdateTransaction(transaction: Transaction) = runAction {
-        repository.updateTransaction(transaction)
+        updateTransaction(transaction)
         analytics.logTransactionUpdated(transaction.type)
     }
 
     fun onDeleteTransaction(transaction: Transaction) = runAction {
-        repository.deleteTransaction(transaction.id)
+        deleteTransaction(transaction.id)
         analytics.logTransactionDeleted(transaction.type)
     }
 
@@ -130,30 +137,17 @@ class TransactionsViewModel(
             matchesCategory && matchesSearch
         }
 
-        val income = all.filter { it.type == TransactionType.Income }.sumOf { it.amount }
-        val expenseList = all.filter { it.type == TransactionType.Expense }
-        val expenses = expenseList.sumOf { it.amount }
-
-        // Отчёт: пять самых «дорогих» категорий и их доля в расходах.
-        val shares = if (expenses > 0.0) {
-            expenseList
-                .groupBy { it.category }
-                .map { (category, items) -> category to items.sumOf { it.amount } }
-                .sortedByDescending { it.second }
-                .take(5)
-                .map { (category, sum) -> CategoryShare(category, (sum / expenses).toFloat()) }
-        } else {
-            emptyList()
-        }
+        // Суммы и отчёт по категориям считает use case (domain).
+        val summary = summarizeTransactions(all)
 
         return TransactionsUiState(
             transactions = visible,
             allTransactions = all,
             searchQuery = filters.searchQuery,
             selectedCategory = filters.selectedCategory,
-            income = income,
-            expenses = expenses,
-            categoryShares = shares,
+            income = summary.income,
+            expenses = summary.expenses,
+            categoryShares = summary.categoryShares,
             isLoading = load is LoadState.Loading,
             hasError = load is LoadState.Error,
             actionFailed = failed,
