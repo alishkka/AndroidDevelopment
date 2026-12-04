@@ -2,7 +2,7 @@ package com.example.capitallog.presentation.screens
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.capitallog.data.notification.ReminderNotifier
+import com.example.capitallog.domain.notification.ReminderNotifier
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow

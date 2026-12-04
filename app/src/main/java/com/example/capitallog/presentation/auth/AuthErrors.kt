@@ -1,18 +1,16 @@
 package com.example.capitallog.presentation.auth
 
-import com.google.firebase.FirebaseNetworkException
-import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
-import com.google.firebase.auth.FirebaseAuthInvalidUserException
-import com.google.firebase.auth.FirebaseAuthUserCollisionException
-import com.google.firebase.auth.FirebaseAuthWeakPasswordException
+import androidx.annotation.StringRes
+import com.example.capitallog.R
+import com.example.capitallog.domain.model.AuthError
 
-// Переводим исключения Firebase в понятный текст — пользователь никогда не видит сырой e.message.
-fun Throwable.toUserMessage(): String = when (this) {
-    // WeakPassword наследует InvalidCredentials, поэтому проверяем его первым.
-    is FirebaseAuthWeakPasswordException -> "Use at least 6 characters."
-    is FirebaseAuthInvalidCredentialsException -> "Wrong email or password."
-    is FirebaseAuthInvalidUserException -> "Wrong email or password."
-    is FirebaseAuthUserCollisionException -> "This email already has an account."
-    is FirebaseNetworkException -> "No connection. Try again."
-    else -> "Something went wrong. Try again."
+// Доменная ошибка → текст на языке интерфейса. Пользователь никогда не видит сырой e.message.
+@StringRes
+fun AuthError.messageRes(): Int = when (this) {
+    AuthError.EmptyFields -> R.string.auth_error_empty
+    AuthError.WeakPassword -> R.string.auth_error_weak_password
+    AuthError.InvalidCredentials -> R.string.auth_error_invalid
+    AuthError.EmailTaken -> R.string.auth_error_email_taken
+    AuthError.Network -> R.string.auth_error_network
+    AuthError.Unknown -> R.string.auth_error_unknown
 }

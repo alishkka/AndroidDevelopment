@@ -43,7 +43,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.capitallog.R
-import com.example.capitallog.data.repository.sampleTransactions
+import com.example.capitallog.presentation.preview.sampleTransactions
 import com.example.capitallog.domain.analytics.AnalyticsScreens
 import com.example.capitallog.domain.analytics.AnalyticsTracker
 import com.example.capitallog.domain.model.Transaction

@@ -40,8 +40,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.capitallog.R
-import com.example.capitallog.data.repository.sampleTransactions
-import com.example.capitallog.data.repository.transactionCategories
+import com.example.capitallog.presentation.preview.sampleTransactions
+import com.example.capitallog.domain.model.transactionCategories
 import com.example.capitallog.domain.model.CategoryShare
 import com.example.capitallog.domain.model.TransactionType
 import com.example.capitallog.presentation.components.ActionTile

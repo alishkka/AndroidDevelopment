@@ -13,13 +13,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.example.capitallog.MainActivity
 import com.example.capitallog.R
-
-// Абстракция над уведомлениями: ViewModel не знает про Android API,
-// а в тестах её можно подменить фейком.
-interface ReminderNotifier {
-    // Бросает SecurityException, если уведомления запрещены пользователем.
-    fun show(title: String, text: String)
-}
+import com.example.capitallog.domain.notification.ReminderNotifier
 
 // notificationId: напоминание и push-сообщения не должны затирать друг друга.
 class AndroidReminderNotifier(
