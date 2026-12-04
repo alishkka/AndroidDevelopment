@@ -3,7 +3,7 @@
 
     <!-- Home -->
     <string name="welcome">Қош келдіңіз</string>
-    <string name="welcome_brand">FinTracker!</string>
+    <string name="welcome_brand">CapitalLog!</string>
     <string name="available_balance">Қолжетімді баланс</string>
     <string name="recent_income">Соңғы кірістер</string>
     <string name="recent_expenses">Соңғы шығыстар</string>
@@ -107,4 +107,12 @@
     <string name="rates_offline">Желі жоқ. %1$s сақталған бағамдар көрсетілген.</string>
     <string name="rates_updated">Жаңартылды: %1$s</string>
     <string name="rates_per_unit">1 %1$s</string>
+
+    <!-- Sign in -->
+    <string name="auth_email">Электрондық пошта</string>
+    <string name="auth_password">Құпиясөз</string>
+    <string name="auth_sign_in">Кіру</string>
+    <string name="auth_create_account">Аккаунт құру</string>
+    <string name="sign_out">Шығу</string>
+    <string name="amount_error">0-ден үлкен соманы енгізіңіз.</string>
 </resources>

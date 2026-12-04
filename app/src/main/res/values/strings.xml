@@ -3,7 +3,7 @@
 
     <!-- Home -->
     <string name="welcome">Welcome</string>
-    <string name="welcome_brand">FinTracker!</string>
+    <string name="welcome_brand">CapitalLog!</string>
     <string name="available_balance">Available balance</string>
     <string name="recent_income">Recent income</string>
     <string name="recent_expenses">Recent expenses</string>
@@ -107,4 +107,12 @@
     <string name="rates_offline">You are offline. Showing rates saved on %1$s.</string>
     <string name="rates_updated">Updated: %1$s</string>
     <string name="rates_per_unit">1 %1$s</string>
+
+    <!-- Sign in -->
+    <string name="auth_email">Email</string>
+    <string name="auth_password">Password</string>
+    <string name="auth_sign_in">Sign in</string>
+    <string name="auth_create_account">Create account</string>
+    <string name="sign_out">Sign out</string>
+    <string name="amount_error">Enter an amount greater than 0.</string>
 </resources>

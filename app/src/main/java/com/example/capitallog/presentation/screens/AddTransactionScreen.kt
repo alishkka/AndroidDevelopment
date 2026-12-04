@@ -132,6 +132,12 @@ fun AddTransactionScreen(
                 label = { Text(stringResource(R.string.label_amount)) },
                 prefix = { Text("$") },
                 isError = uiState.amountError,
+                // Сообщение об ошибке прямо под полем.
+                supportingText = if (uiState.amountError) {
+                    { Text(stringResource(R.string.amount_error)) }
+                } else {
+                    null
+                },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 singleLine = true,
             )
@@ -139,7 +145,7 @@ fun AddTransactionScreen(
                 SectionHeader(stringResource(R.string.label_category))
             }
             LazyRow(horizontalArrangement = Arrangement.spacedBy(Spacing.small)) {
-                items(transactionCategories.drop(1)) { item ->
+                items(transactionCategories.drop(1), key = { it }) { item ->
                     CategoryChip(
                         label = categoryLabel(item),
                         selected = uiState.category == item,

@@ -3,7 +3,7 @@
 
     <!-- Home -->
     <string name="welcome">Добро пожаловать</string>
-    <string name="welcome_brand">FinTracker!</string>
+    <string name="welcome_brand">CapitalLog!</string>
     <string name="available_balance">Доступный баланс</string>
     <string name="recent_income">Недавние доходы</string>
     <string name="recent_expenses">Недавние расходы</string>
@@ -107,4 +107,12 @@
     <string name="rates_offline">Нет сети. Показаны курсы, сохранённые %1$s.</string>
     <string name="rates_updated">Обновлено: %1$s</string>
     <string name="rates_per_unit">1 %1$s</string>
+
+    <!-- Sign in -->
+    <string name="auth_email">Эл. почта</string>
+    <string name="auth_password">Пароль</string>
+    <string name="auth_sign_in">Войти</string>
+    <string name="auth_create_account">Создать аккаунт</string>
+    <string name="sign_out">Выйти</string>
+    <string name="amount_error">Введите сумму больше 0.</string>
 </resources>
