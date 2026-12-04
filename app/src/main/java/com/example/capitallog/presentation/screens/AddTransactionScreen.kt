@@ -22,9 +22,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
@@ -44,39 +41,29 @@ import com.example.capitallog.presentation.components.categoryLabel
 import com.example.capitallog.presentation.theme.CapitalLogTheme
 import com.example.capitallog.presentation.theme.Spacing
 import org.koin.androidx.compose.koinViewModel
+import org.koin.core.parameter.parametersOf
 
+// editingId != null — редактируем существующую операцию (update в Firestore).
+// Тип и id передаются во ViewModel через Koin parametersOf: форма заполняется один раз
+// в init и переживает поворот экрана вместе с ViewModel.
 @Composable
 fun AddTransactionRoute(
     initialType: TransactionType,
+    editingId: String?,
     onBack: () -> Unit,
     onSave: (Transaction) -> Unit,
-    // Не null — редактируем эту операцию (SIS7: update в Firestore).
-    editing: Transaction? = null,
-    isEditMode: Boolean = false,
+    viewModel: AddTransactionViewModel = koinViewModel(
+        parameters = { parametersOf(initialType, editingId) },
+    ),
 ) {
-    val viewModel: AddTransactionViewModel = koinViewModel()
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val defaultTitle = stringResource(R.string.new_transaction)
 
     val analytics: AnalyticsTracker = koinInject()
     LaunchedEffect(Unit) {
         analytics.logScreenView(
-            if (isEditMode) AnalyticsScreens.EditTransaction else AnalyticsScreens.AddTransaction,
+            if (editingId != null) AnalyticsScreens.EditTransaction else AnalyticsScreens.AddTransaction,
         )
-    }
-
-    // Начальные данные применяем один раз, а не при каждом повороте экрана.
-    // В режиме редактирования ждём, пока операция придёт из Firestore.
-    var typeApplied by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(editing) {
-        if (typeApplied) return@LaunchedEffect
-        if (editing != null) {
-            viewModel.startEditing(editing)
-            typeApplied = true
-        } else if (!isEditMode) {
-            viewModel.onTypeChange(initialType)
-            typeApplied = true
-        }
     }
 
     AddTransactionScreen(state, viewModel::onTypeChange, viewModel::onAmountChange,

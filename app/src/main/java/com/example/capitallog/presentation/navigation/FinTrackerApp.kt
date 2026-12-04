@@ -1,8 +1,6 @@
 package com.example.capitallog.presentation.navigation
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.capitallog.presentation.auth.LoginRoute
 import com.example.capitallog.presentation.auth.AuthViewModel
 import androidx.lifecycle.ViewModelStoreOwner
@@ -121,9 +119,9 @@ fun FinTrackerApp(
             // Получаем ID из адреса экрана.
             val id = backStackEntry.arguments
                 ?.getString(Routes.DetailArgument)
+                .orEmpty()
 
             TransactionDetailRoute(
-                viewModel = transactionsViewModel,
                 transactionId = id,
 
                 onBack = {
@@ -159,6 +157,7 @@ fun FinTrackerApp(
 
             AddTransactionRoute(
                 initialType = initialType,
+                editingId = null,
                 onBack = {
                     navController.popBackStack()
                 },
@@ -185,14 +184,12 @@ fun FinTrackerApp(
                 }
             ),
         ) { backStackEntry ->
-            val id = backStackEntry.arguments?.getString(Routes.EditArgument)
-            val listState by transactionsViewModel.uiState.collectAsStateWithLifecycle()
-            val editing = listState.allTransactions.find { it.id == id }
+            val id = backStackEntry.arguments?.getString(Routes.EditArgument).orEmpty()
 
+            // У формы редактирования своя ViewModel: она сама загрузит операцию по id.
             AddTransactionRoute(
-                initialType = editing?.type ?: TransactionType.Expense,
-                editing = editing,
-                isEditMode = true,
+                initialType = TransactionType.Expense,
+                editingId = id,
                 onBack = {
                     navController.popBackStack()
                 },
