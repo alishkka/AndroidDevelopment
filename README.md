@@ -23,14 +23,13 @@ The app is the final project for the Android Development course (Fall 2026, KBTU
 
 ## Screenshots
 
-<!-- TODO (author): replace with fresh screenshots of the final app (4–6, at least one dark). Suggested: sign in, home, details, add/edit, exchange rates offline, calculator. -->
-
-| Screen | Light | Dark |
+| Home (light) | Home (dark) | Transaction details |
 | --- | --- | --- |
-| Transactions | <img src="screenshots/transactions-light.png" width="220" alt="Transactions screen in light mode"> | <img src="screenshots/transactions-dark.png" width="220" alt="Transactions screen in dark mode"> |
-| Details | <img src="screenshots/detail-light.png" width="220" alt="Transaction details in light mode"> | <img src="screenshots/detail-dark.png" width="220" alt="Transaction details in dark mode"> |
-| Add transaction | <img src="screenshots/add-light.png" width="220" alt="Add transaction form in light mode"> | <img src="screenshots/add-dark.png" width="220" alt="Add transaction form in dark mode"> |
-| Investment calculator | <img src="screenshots/investment-light.png" width="220" alt="Investment calculator in light mode"> | <img src="screenshots/investment-dark.png" width="220" alt="Investment calculator in dark mode"> |
+| <img src="screenshots/home-light.png" width="240" alt="Home screen in light theme: balance, income and expenses, quick actions and spending report"> | <img src="screenshots/home-dark.png" width="240" alt="Home screen in dark theme"> | <img src="screenshots/detail-dark.png" width="240" alt="Transaction details with edit, done and delete actions"> |
+
+| New income | Exchange rates | Investment calculator |
+| --- | --- | --- |
+| <img src="screenshots/add-income-dark.png" width="240" alt="Add transaction form with income categories, Scholarship selected"> | <img src="screenshots/rates-dark.png" width="240" alt="Exchange rates in tenge loaded with Retrofit and cached in Room"> | <img src="screenshots/calc-dark.png" width="240" alt="Investment calculator with future amount, reminder and growth chart"> |
 
 ## Setup
 
