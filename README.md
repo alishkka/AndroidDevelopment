@@ -6,7 +6,7 @@ The app is the final project for the Android Development course (Fall 2026, KBTU
 
 **Download:** the debug APK is attached to the [latest GitHub Release](https://github.com/alishkka/AndroidDevelopment/releases/latest).
 
-**Demo video:** [CapitalLog_demo.mp4](https://github.com/alishkka/AndroidDevelopment/releases/download/v1.0.0/CapitalLog_demo.mp4) (screen recording of the main flow on the emulator, attached to the v1.0.0 release)
+**Demo video:** [watch on YouTube](https://youtube.com/shorts/r3OJ8mxeSM4) (screen recording of the main flow on the emulator; also attached to the v1.0.0 release as [CapitalLog_demo.mp4](https://github.com/alishkka/AndroidDevelopment/releases/download/v1.0.0/CapitalLog_demo.mp4))
 
 ## Features
 
