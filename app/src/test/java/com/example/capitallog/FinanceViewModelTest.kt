@@ -49,7 +49,7 @@ class FinanceViewModelTest {
     @Test fun incomeAndExpenseHaveTheirOwnCategories() {
         val vm = AddTransactionViewModel(initialType = TransactionType.Income)
         // У дохода нет «Еды»: по умолчанию первая категория дохода.
-        assertEquals("Salary", vm.uiState.value.category)
+        assertEquals("Scholarship", vm.uiState.value.category)
 
         vm.onTypeChange(TransactionType.Expense)
         assertEquals("Food", vm.uiState.value.category)

@@ -6,7 +6,7 @@ package com.example.capitallog.domain.model
 val expenseCategories = listOf("Food", "Transport", "Study", "Housing", "Other")
 
 // Откуда приходят деньги: у дохода свои категории, «Еда» или «Транспорт» тут не подходят.
-val incomeCategories = listOf("Salary", "Scholarship", "Freelance", "Gift", "Other")
+val incomeCategories = listOf("Scholarship", "Salary", "Freelance", "Gift", "Other")
 
 // Категории, которые можно выбрать в форме для данного типа операции.
 fun categoriesFor(type: TransactionType): List<String> = when (type) {
