@@ -4,6 +4,7 @@ import com.example.capitallog.domain.model.Transaction
 import com.example.capitallog.domain.model.TransactionType
 import com.example.capitallog.domain.repository.TransactionRepository
 import com.example.capitallog.domain.usecase.AddTransactionUseCase
+import com.example.capitallog.domain.usecase.DeleteTransactionUseCase
 import com.example.capitallog.domain.usecase.InvalidTransactionException
 import com.example.capitallog.domain.usecase.SummarizeTransactionsUseCase
 import com.example.capitallog.domain.usecase.UpdateTransactionUseCase
@@ -62,5 +63,10 @@ class TransactionUseCasesTest {
         assertEquals(60.0, summary.balance, 0.0)
         assertEquals(listOf("Food", "Transport"), summary.categoryShares.map { it.category })
         assertEquals(0.75f, summary.categoryShares.first().fraction, 0.001f)
+    }
+
+    @Test fun deleteRequiresId() = runTest {
+        val error = runCatching { DeleteTransactionUseCase(RecordingRepository())("") }.exceptionOrNull()
+        assertTrue(error is InvalidTransactionException)
     }
 }

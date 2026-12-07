@@ -20,7 +20,6 @@
     <string name="loading_transactions">Операциялар жүктелуде…</string>
     <string name="error_load_transactions">Операцияларды жүктеу мүмкін болмады.</string>
     <string name="retry">Қайталау</string>
-    <string name="debug_test_error">Жүктеу қатесін сынау</string>
     <string name="empty_title">Операциялар әлі жоқ</string>
     <string name="empty_hint">Есепті бастау үшін алғашқы жазбаңызды қосыңыз.</string>
     <string name="language_label">Тіл</string>

@@ -20,7 +20,6 @@
     <string name="loading_transactions">Loading transactions…</string>
     <string name="error_load_transactions">Could not load transactions.</string>
     <string name="retry">Retry</string>
-    <string name="debug_test_error">Test loading error</string>
     <string name="empty_title">No transactions yet</string>
     <string name="empty_hint">Add your first entry to start tracking.</string>
     <string name="language_label">Language</string>

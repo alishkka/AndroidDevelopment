@@ -88,7 +88,6 @@ fun TransactionsScreen(
     onAddClick: (TransactionType) -> Unit,
     onInvestmentClick: () -> Unit,
     onRatesClick: () -> Unit = {},
-    onSimulateError: (() -> Unit)? = null,
     onSignOut: () -> Unit = {},
     onDismissActionError: () -> Unit = {},
 ) {
@@ -240,18 +239,6 @@ fun TransactionsScreen(
                         TextButton(onClick = onDismissActionError) {
                             Text(stringResource(R.string.done))
                         }
-                    }
-                }
-            }
-
-            // Только debug-сборка получает это действие от Route.
-            if (onSimulateError != null) {
-                item {
-                    TextButton(
-                        onClick = onSimulateError,
-                        modifier = Modifier.sidePadding(),
-                    ) {
-                        Text(stringResource(R.string.debug_test_error))
                     }
                 }
             }

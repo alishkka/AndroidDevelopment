@@ -20,7 +20,6 @@
     <string name="loading_transactions">Загрузка операций…</string>
     <string name="error_load_transactions">Не удалось загрузить операции.</string>
     <string name="retry">Повторить</string>
-    <string name="debug_test_error">Тест ошибки загрузки</string>
     <string name="empty_title">Операций пока нет</string>
     <string name="empty_hint">Добавьте первую запись, чтобы начать учёт.</string>
     <string name="language_label">Язык</string>
