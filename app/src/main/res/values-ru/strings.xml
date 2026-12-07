@@ -38,6 +38,10 @@
     <string name="category_housing">Жильё</string>
     <string name="category_income">Доход</string>
     <string name="category_other">Другое</string>
+    <string name="category_salary">Зарплата</string>
+    <string name="category_scholarship">Стипендия</string>
+    <string name="category_freelance">Фриланс</string>
+    <string name="category_gift">Подарок</string>
 
     <!-- Details -->
     <string name="detail_title">Детали операции</string>

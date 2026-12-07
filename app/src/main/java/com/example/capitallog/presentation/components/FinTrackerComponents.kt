@@ -421,6 +421,10 @@ fun categoryLabel(category: String): String = when (category) {
     "Study" -> stringResource(R.string.category_study)
     "Housing" -> stringResource(R.string.category_housing)
     "Income" -> stringResource(R.string.category_income)
+    "Salary" -> stringResource(R.string.category_salary)
+    "Scholarship" -> stringResource(R.string.category_scholarship)
+    "Freelance" -> stringResource(R.string.category_freelance)
+    "Gift" -> stringResource(R.string.category_gift)
     "Other" -> stringResource(R.string.category_other)
     else -> category
 }

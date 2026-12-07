@@ -38,6 +38,10 @@
     <string name="category_housing">Housing</string>
     <string name="category_income">Income</string>
     <string name="category_other">Other</string>
+    <string name="category_salary">Salary</string>
+    <string name="category_scholarship">Scholarship</string>
+    <string name="category_freelance">Freelance</string>
+    <string name="category_gift">Gift</string>
 
     <!-- Details -->
     <string name="detail_title">Transaction details</string>

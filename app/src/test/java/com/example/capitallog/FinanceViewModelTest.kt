@@ -3,6 +3,7 @@ package com.example.capitallog
 import com.example.capitallog.presentation.screens.AddTransactionViewModel
 import com.example.capitallog.presentation.screens.InvestmentCalculatorViewModel
 import org.junit.Assert.*
+import com.example.capitallog.domain.model.TransactionType
 import org.junit.Test
 
 class FinanceViewModelTest {
@@ -43,5 +44,19 @@ class FinanceViewModelTest {
         val transaction = vm.createTransaction()!!
         assertEquals(34.8, transaction.amount, 0.001)
         assertEquals("Groceries", transaction.title)
+    }
+
+    @Test fun incomeAndExpenseHaveTheirOwnCategories() {
+        val vm = AddTransactionViewModel(initialType = TransactionType.Income)
+        // У дохода нет «Еды»: по умолчанию первая категория дохода.
+        assertEquals("Salary", vm.uiState.value.category)
+
+        vm.onTypeChange(TransactionType.Expense)
+        assertEquals("Food", vm.uiState.value.category)
+
+        // «Другое» есть в обоих списках — при смене типа выбор сохраняется.
+        vm.onCategoryChange("Other")
+        vm.onTypeChange(TransactionType.Income)
+        assertEquals("Other", vm.uiState.value.category)
     }
 }

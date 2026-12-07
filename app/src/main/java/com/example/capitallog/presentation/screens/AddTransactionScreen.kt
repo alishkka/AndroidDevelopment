@@ -28,7 +28,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.capitallog.R
-import com.example.capitallog.domain.model.transactionCategories
+import com.example.capitallog.domain.model.categoriesFor
 import com.example.capitallog.domain.analytics.AnalyticsScreens
 import com.example.capitallog.domain.analytics.AnalyticsTracker
 import com.example.capitallog.domain.model.Transaction
@@ -132,7 +132,8 @@ fun AddTransactionScreen(
                 SectionHeader(stringResource(R.string.label_category))
             }
             LazyRow(horizontalArrangement = Arrangement.spacedBy(Spacing.small)) {
-                items(transactionCategories.drop(1), key = { it }) { item ->
+                // Категории зависят от типа: у дохода — зарплата, стипендия…, у расхода — еда, транспорт…
+                items(categoriesFor(uiState.type), key = { it }) { item ->
                     CategoryChip(
                         label = categoryLabel(item),
                         selected = uiState.category == item,

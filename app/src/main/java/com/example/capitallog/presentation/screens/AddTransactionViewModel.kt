@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.capitallog.domain.model.Transaction
 import com.example.capitallog.domain.model.TransactionType
+import com.example.capitallog.domain.model.categoriesFor
 import com.example.capitallog.domain.usecase.GetTransactionUseCase
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -38,6 +39,7 @@ class AddTransactionViewModel(
     private val _uiState = MutableStateFlow(
         AddTransactionUiState(
             type = initialType,
+            category = categoriesFor(initialType).first(),
             date = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date()),
         ),
     )
@@ -67,7 +69,14 @@ class AddTransactionViewModel(
                 canSave = valid && next.date.isNotBlank())
         }
     }
-    fun onTypeChange(value: TransactionType) = change { it.copy(type = value) }
+    // Сменили тип — если старая категория к нему не подходит, берём первую подходящую.
+    fun onTypeChange(value: TransactionType) = change { state ->
+        val allowed = categoriesFor(value)
+        state.copy(
+            type = value,
+            category = state.category.takeIf { it in allowed } ?: allowed.first(),
+        )
+    }
     fun onAmountChange(value: String) = change { it.copy(amount = value) }
     fun onCategoryChange(value: String) = change { it.copy(category = value) }
     fun onDateChange(value: String) = change { it.copy(date = value) }
