@@ -124,4 +124,8 @@
     <string name="auth_error_email_taken">На этот email уже есть аккаунт.</string>
     <string name="auth_error_network">Нет подключения. Попробуйте ещё раз.</string>
     <string name="auth_error_unknown">Что-то пошло не так. Попробуйте ещё раз.</string>
+    <string name="insufficient_funds">Недостаточно средств. Доступно: %1$s</string>
+    <string name="date_pick_hint">Нажмите, чтобы выбрать дату</string>
+    <string name="date_pick_ok">ОК</string>
+    <string name="date_pick_cancel">Отмена</string>
 </resources>

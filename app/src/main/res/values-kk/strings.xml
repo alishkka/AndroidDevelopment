@@ -124,4 +124,8 @@
     <string name="auth_error_email_taken">Бұл email-ге аккаунт бұрыннан бар.</string>
     <string name="auth_error_network">Байланыс жоқ. Қайталап көріңіз.</string>
     <string name="auth_error_unknown">Бірдеңе дұрыс болмады. Қайталап көріңіз.</string>
+    <string name="insufficient_funds">Қаражат жеткіліксіз. Қолжетімді: %1$s</string>
+    <string name="date_pick_hint">Күнді таңдау үшін басыңыз</string>
+    <string name="date_pick_ok">ОК</string>
+    <string name="date_pick_cancel">Болдырмау</string>
 </resources>

@@ -14,7 +14,16 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.clickable
 import androidx.compose.material3.Button
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -27,6 +36,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import java.text.SimpleDateFormat
+import java.util.Locale
+import java.util.TimeZone
 import com.example.capitallog.R
 import com.example.capitallog.domain.model.categoriesFor
 import com.example.capitallog.domain.analytics.AnalyticsScreens
@@ -57,7 +69,6 @@ fun AddTransactionRoute(
     ),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val defaultTitle = stringResource(R.string.new_transaction)
 
     val analytics: AnalyticsTracker = koinInject()
     LaunchedEffect(Unit) {
@@ -68,7 +79,7 @@ fun AddTransactionRoute(
 
     AddTransactionScreen(state, viewModel::onTypeChange, viewModel::onAmountChange,
         viewModel::onCategoryChange, viewModel::onDateChange, viewModel::onNoteChange,
-        onBack, { viewModel.createTransaction(defaultTitle)?.let(onSave) })
+        onBack, { viewModel.createTransaction()?.let(onSave) })
 }
 
 @Composable
@@ -118,12 +129,17 @@ fun AddTransactionScreen(
                 modifier = Modifier.fillMaxWidth(),
                 label = { Text(stringResource(R.string.label_amount)) },
                 prefix = { Text("$") },
-                isError = uiState.amountError,
+                isError = uiState.amountError || uiState.insufficientFunds,
                 // Сообщение об ошибке прямо под полем.
-                supportingText = if (uiState.amountError) {
-                    { Text(stringResource(R.string.amount_error)) }
-                } else {
-                    null
+                supportingText = when {
+                    uiState.amountError -> {
+                        { Text(stringResource(R.string.amount_error)) }
+                    }
+                    // Расход больше баланса — сохранять нельзя, баланс ушёл бы в минус.
+                    uiState.insufficientFunds -> {
+                        { Text(stringResource(R.string.insufficient_funds, money(uiState.availableBalance))) }
+                    }
+                    else -> null
                 },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 singleLine = true,
@@ -141,13 +157,8 @@ fun AddTransactionScreen(
                     )
                 }
             }
-            OutlinedTextField(
-                value = uiState.date,
-                onValueChange = onDateChange,
-                modifier = Modifier.fillMaxWidth(),
-                label = { Text(stringResource(R.string.label_date)) },
-                singleLine = true,
-            )
+            // Дату не печатают руками — выбирают в календаре (DatePicker).
+            DateField(date = uiState.date, isError = uiState.dateError, onDateChange = onDateChange)
             OutlinedTextField(
                 value = uiState.note,
                 onValueChange = onNoteChange,
@@ -178,4 +189,53 @@ fun AddTransactionScreen(
 @Composable
 private fun AddTransactionScreenPreview() {
     CapitalLogTheme { AddTransactionScreen(AddTransactionUiState(), {}, {}, {}, {}, {}, {}, {}) }
+}
+
+private val dateFormat: SimpleDateFormat
+    // DatePicker отдаёт миллисекунды в UTC, поэтому и формат в UTC — иначе дата «съедет» на день.
+    get() = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply { timeZone = TimeZone.getTimeZone("UTC") }
+
+private fun money(value: Double): String =
+    (if (value < 0) "−" else "") + String.format(Locale.US, "$%,.2f", kotlin.math.abs(value))
+
+// Поле даты только для чтения: нажатие открывает DatePickerDialog.
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun DateField(date: String, isError: Boolean, onDateChange: (String) -> Unit) {
+    // rememberSaveable — диалог не закроется сам при повороте экрана.
+    var showPicker by rememberSaveable { mutableStateOf(false) }
+
+    Box(Modifier.fillMaxWidth()) {
+        OutlinedTextField(
+            value = date,
+            onValueChange = {},
+            readOnly = true,
+            modifier = Modifier.fillMaxWidth(),
+            label = { Text(stringResource(R.string.label_date)) },
+            isError = isError,
+            supportingText = { Text(stringResource(R.string.date_pick_hint)) },
+            singleLine = true,
+        )
+        // Прозрачный слой поверх поля ловит нажатие (у readOnly-поля своего onClick нет).
+        Box(Modifier.matchParentSize().clickable { showPicker = true })
+    }
+
+    if (showPicker) {
+        val initialMillis = runCatching { dateFormat.parse(date)?.time }.getOrNull()
+        val pickerState = rememberDatePickerState(initialSelectedDateMillis = initialMillis)
+        DatePickerDialog(
+            onDismissRequest = { showPicker = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    pickerState.selectedDateMillis?.let { onDateChange(dateFormat.format(it)) }
+                    showPicker = false
+                }) { Text(stringResource(R.string.date_pick_ok)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { showPicker = false }) { Text(stringResource(R.string.date_pick_cancel)) }
+            },
+        ) {
+            DatePicker(state = pickerState)
+        }
+    }
 }

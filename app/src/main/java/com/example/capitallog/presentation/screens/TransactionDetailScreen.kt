@@ -54,6 +54,7 @@ import com.example.capitallog.presentation.components.Panel
 import com.example.capitallog.presentation.components.SectionHeader
 import com.example.capitallog.presentation.components.amountColor
 import com.example.capitallog.presentation.components.categoryLabel
+import com.example.capitallog.presentation.components.transactionTitle
 import com.example.capitallog.presentation.components.formattedAmount
 import com.example.capitallog.presentation.theme.CapitalLogTheme
 import com.example.capitallog.presentation.theme.Spacing
@@ -140,12 +141,18 @@ fun TransactionDetailScreen(
                 ) {
                     Image(
                         painter = painterResource(R.drawable.ic_wallet),
-                        contentDescription = stringResource(R.string.cd_wallet_for, transaction.title),
+                        contentDescription = stringResource(R.string.cd_wallet_for, transactionTitle(transaction)),
                         colorFilter = ColorFilter.tint(transaction.amountColor()),
                         modifier = Modifier.size(Spacing.large + Spacing.small),
                     )
                 }
                 Spacer(Modifier.height(Spacing.small))
+                Text(
+                    transactionTitle(transaction),
+                    style = MaterialTheme.typography.titleLarge,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
                 Text(
                     transaction.formattedAmount(),
                     style = MaterialTheme.typography.headlineLarge,

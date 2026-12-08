@@ -356,7 +356,7 @@ fun TransactionCard(
             ) {
                 Image(
                     painter = painterResource(R.drawable.ic_wallet),
-                    contentDescription = stringResource(R.string.cd_wallet_for, transaction.title),
+                    contentDescription = stringResource(R.string.cd_wallet_for, transactionTitle(transaction)),
                     contentScale = ContentScale.Fit,
                     colorFilter = ColorFilter.tint(accent),
                     modifier = Modifier.size(22.dp),
@@ -365,7 +365,7 @@ fun TransactionCard(
             Spacer(Modifier.width(Spacing.medium))
             Column(modifier = Modifier.weight(1f)) {
                 Text(
-                    transaction.title,
+                    transactionTitle(transaction),
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 1,
@@ -413,6 +413,18 @@ fun EmptyTransactions(modifier: Modifier = Modifier) {
 }
 
 // Название категории на языке интерфейса. Данные хранят ключ ("Food"), экран показывает перевод.
+// Старые операции хранят название по умолчанию на разных языках — все они значат «новая операция».
+private val defaultTitles = setOf("New transaction", "Новая операция", "Жаңа операция")
+
+// Название операции на языке приложения: стандартное название переводится, своё — как есть.
+@Composable
+fun transactionTitle(transaction: Transaction): String =
+    if (transaction.title.isBlank() || transaction.title in defaultTitles) {
+        stringResource(R.string.new_transaction)
+    } else {
+        transaction.title
+    }
+
 @Composable
 fun categoryLabel(category: String): String = when (category) {
     "All" -> stringResource(R.string.category_all)

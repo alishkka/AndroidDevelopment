@@ -124,4 +124,8 @@
     <string name="auth_error_email_taken">This email already has an account.</string>
     <string name="auth_error_network">No connection. Try again.</string>
     <string name="auth_error_unknown">Something went wrong. Try again.</string>
+    <string name="insufficient_funds">Not enough money. Available: %1$s</string>
+    <string name="date_pick_hint">Tap to choose a date</string>
+    <string name="date_pick_ok">OK</string>
+    <string name="date_pick_cancel">Cancel</string>
 </resources>

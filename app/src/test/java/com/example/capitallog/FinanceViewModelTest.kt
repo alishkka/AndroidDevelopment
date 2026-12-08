@@ -35,7 +35,8 @@ class FinanceViewModelTest {
     }
 
     @Test fun formRejectsNegativeAmountAndAcceptsDecimalComma() {
-        val vm = AddTransactionViewModel()
+        // Доход: баланс не мешает, проверяем только формат суммы.
+        val vm = AddTransactionViewModel(initialType = TransactionType.Income)
         vm.onAmountChange("-10")
         assertFalse(vm.uiState.value.canSave)
         assertNull(vm.createTransaction())

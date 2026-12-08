@@ -58,7 +58,12 @@ val appModule = module {
     // ViewModels
     viewModel { TransactionsViewModel(get(), get(), get(), get(), get(), get()) }
     viewModel { params ->
-        AddTransactionViewModel(initialType = params.get(), editingId = params.getOrNull(), getTransaction = get())
+        AddTransactionViewModel(
+            initialType = params.get(),
+            editingId = params.getOrNull(),
+            getTransaction = get(),
+            observeTransactions = get(),
+        )
     }
     viewModel { params -> TransactionDetailViewModel(transactionId = params.get(), getTransaction = get()) }
     viewModel { InvestmentCalculatorViewModel() }
