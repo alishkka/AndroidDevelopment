@@ -11,7 +11,8 @@ The app is the final project for the Android Development course (Fall 2026, KBTU
 ## Features
 
 - **Account:** sign up, sign in and sign out with Firebase Authentication. The session survives an app restart.
-- **Transactions (full CRUD):** add, view, edit and delete income and expenses. They are stored in Cloud Firestore under `users/{uid}/transactions`, sync live between devices, and are protected by owner-only security rules.
+- **Transactions (full CRUD):** add, view, edit and delete income and expenses. The date is picked in a Material 3 `DatePicker`, and income and expenses have their own category lists. They are stored in Cloud Firestore under `users/{uid}/transactions`, sync live between devices, and are protected by owner-only security rules.
+- **Balance rule:** the balance can never go negative. The add/edit form knows the current balance and blocks an expense larger than it (with the available amount shown under the field); editing an old transaction or lowering an income is checked the same way.
 - **Home screen:** balance, income and expenses, a spending report for the top 5 categories, search, and category filters.
 - **Exchange rates:** Retrofit loads rates from [open.er-api.com](https://open.er-api.com) and caches them in Room. Without internet the screen shows the last saved rates with an offline banner.
 - **Investment calculator:** future value with monthly compounding and a growth chart drawn on a Compose `Canvas`.
@@ -114,7 +115,7 @@ flowchart TD
 
 ### Trace one tap: saving a new expense
 
-1. `AddTransactionScreen` calls `onSave()`. `AddTransactionViewModel.createTransaction()` builds a `Transaction` from the validated form state.
+1. `AddTransactionScreen` calls `onSave()`. `AddTransactionViewModel` has already validated the form: the amount is positive, the date is real, and the domain rule `balanceAfterSaving()` (`domain/model/Balance.kt`) confirms the balance stays at or above zero. `createTransaction()` then builds a `Transaction`.
 2. The navigation graph passes it to `TransactionsViewModel.onAddTransaction()`, which launches a coroutine in `viewModelScope`.
 3. `AddTransactionUseCase` trims and validates the transaction, then calls `TransactionRepository.addTransaction()`.
 4. `TransactionRepositoryImpl` maps it to a `TransactionDocument` and writes it to `users/{uid}/transactions` in Firestore.
@@ -139,7 +140,7 @@ app/src/main/java/com/example/capitallog/
 ├── di/                           AppModule, DatabaseModule, FirebaseModule, NetworkModule (Koin)
 ├── domain/
 │   ├── analytics/                AnalyticsTracker interface, screen names
-│   ├── model/                    Transaction, ExchangeRate, AppSettings, AuthError, TransactionSummary
+│   ├── model/                    Transaction, categories, balance rule, ExchangeRate, AppSettings, AuthError
 │   ├── notification/             ReminderNotifier interface
 │   ├── repository/               Repository interfaces
 │   └── usecase/                  Add/Update/Delete/Get/Observe/Summarize transactions, exchange rates
@@ -161,6 +162,7 @@ Where each **Must** requirement of the final-project rubric is implemented (path
 
 | ID | Requirement | Where |
 | --- | --- | --- |
+| FN-1 | App installs and runs from a clean APK | `app-debug.apk` in [Release v1.0.0](https://github.com/alishkka/AndroidDevelopment/releases/tag/v1.0.0) |
 | AR-1 | `presentation/`, `domain/`, `data/`, `di/` packages | see the package tree above |
 | AR-2 | Clean `domain/` (no Android, Room, Retrofit, Firebase) | `domain/**` |
 | AR-3 | Repository interfaces in domain, implementations in data | `domain/repository/*`, `data/repository/*Impl.kt` |
@@ -187,10 +189,25 @@ Where each **Must** requirement of the final-project rubric is implemented (path
 | UI-1 | Compose only | `presentation/**` |
 | UI-2 | `LazyColumn`/`LazyRow` with keys, `Scaffold` + top bar | `TransactionsScreen.kt`, `AddTransactionScreen.kt`, `ExchangeRatesScreen.kt` |
 | UI-3 | Custom Material 3 theme | `presentation/theme/*` |
+| UI-4 | Consistent design: spacing scale, shared components | `presentation/theme/Spacing.kt`, `presentation/components/FinTrackerComponents.kt` |
+| UI-5 | Dark theme | `presentation/theme/Theme.kt`, toggle in `TransactionsScreen.kt`, saved in DataStore |
+| UI-6 | Portrait and landscape | scrollable layouts: `LazyColumn` in lists, `verticalScroll` in `AddTransactionScreen.kt`, `TransactionDetailScreen.kt`, `InvestmentCalculatorScreen.kt` |
+| UI-7 | Accessibility | `contentDescription` in `FinTrackerComponents.kt`, `TransactionDetailScreen.kt`; all text in `strings.xml` (EN/RU/KK); main buttons use `Spacing.touchTarget` (48 dp) |
+| UI-8 | Polish: validation, keyboard types, empty states | errors under fields and `KeyboardType.Decimal` in `AddTransactionScreen.kt`, `AuthScreen.kt`; `DatePickerDialog`; empty states in `FinTrackerComponents.kt`, `ExchangeRatesScreen.kt` |
+| UI-9 | Animations | screen transitions in `presentation/navigation/FinTrackerApp.kt`; `animateItem` and `animateFloatAsState` in `TransactionsScreen.kt`; `AnimatedVisibility` in `ExchangeRatesScreen.kt` |
 | UI-10 | Local UI state only in `remember`, state hoisted | all screens |
 | CQ-1 | data classes, sealed UI state, collection operators | `ExchangeRatesUiState`, `SettingsUiState`, `LoadState`, `SummarizeTransactionsUseCase.kt` |
 | CQ-2 | No `!!` on network, database or Firebase data | whole `app/src/main` |
-| DD-1…DD-6 | Commits, README, diagram, APK | this file, git history, GitHub Releases |
+| CQ-3 | Clear names, one class per responsibility | one use case per file in `domain/usecase/`, `*Repository` / `*RepositoryImpl`, `*ViewModel` / `*UiState` |
+| CQ-4 | Lint clean, strings in resources | `./gradlew :app:lintDebug` (0 errors); `app/src/main/res/values*/strings.xml` |
+| BL *(business logic)* | Balance never goes negative | `domain/model/Balance.kt`, `presentation/screens/AddTransactionViewModel.kt`, `BalanceRuleTest.kt` |
+| DD-1 | Meaningful commit history | git log: one commit per feature |
+| DD-2 | README: idea, setup, libraries | this file |
+| DD-3 | Architecture diagram | the Mermaid diagram and package tree above |
+| DD-4 | Screenshots, incl. dark theme | `screenshots/` (6 images, table above) |
+| DD-5 | Demo video | [YouTube](https://youtube.com/shorts/r3OJ8mxeSM4), `CapitalLog_demo.mp4` in the release |
+| DD-6 | APK in GitHub Releases | [Release v1.0.0](https://github.com/alishkka/AndroidDevelopment/releases/tag/v1.0.0) |
+| DD-7 | Requirement → file table | this table |
 
 ## Tests
 
@@ -199,5 +216,6 @@ Where each **Must** requirement of the final-project rubric is implemented (path
 - `TransactionsViewModelTest`: live list updates, CRUD and analytics events, Flow errors and Retry, rejection of invalid transactions.
 - `TransactionDetailViewModelTest`: detail by id, edit form pre-fill.
 - `TransactionUseCasesTest`: validation and the income/expense summary.
+- `BalanceRuleTest`: an expense larger than the balance is rejected, an expense equal to it is allowed, editing and lowering an income are checked, dates must be real `YYYY-MM-DD`.
 - `ExchangeRatesViewModelTest`: online, offline with and without cache, Retry.
 - `SettingsViewModelTest`, `InvestmentReminderViewModelTest`, `FinanceViewModelTest`: settings, reminder timer, calculator and form validation.
